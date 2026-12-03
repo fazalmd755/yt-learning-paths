@@ -95,7 +95,7 @@ export default function HomeScrollExperience({
       <div className="relative z-10 pointer-events-none">
         {/* SECTION 1 — HERO (0%) */}
         <section className="min-h-[62svh] lg:min-h-[100svh] flex items-start lg:items-center px-4 sm:px-6 lg:px-[5vw] pt-16 sm:pt-14 lg:pt-24 pb-24 lg:pb-12">
-          <div className="w-full max-w-2xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/92 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none p-5 sm:p-6 lg:p-0 lg:pr-4">
+          <div className="w-full max-w-2xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/95 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pr-4">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -166,7 +166,7 @@ export default function HomeScrollExperience({
           id="comparison"
           className="min-h-[62svh] lg:min-h-[100svh] flex items-start lg:items-center lg:justify-end px-4 sm:px-6 lg:px-[5vw] pt-8 lg:pt-24 pb-16 lg:pb-14"
         >
-          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/92 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none p-5 sm:p-6 lg:p-0 lg:pl-4">
+          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/95 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pl-4">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -218,7 +218,7 @@ export default function HomeScrollExperience({
 
         {/* SECTION 3 — EXPLODED ARCHITECTURE (50%) */}
         <section className="min-h-[62svh] lg:min-h-[100svh] flex items-start lg:items-center px-4 sm:px-6 lg:px-[5vw] pt-8 lg:pt-24 pb-16 lg:pb-14">
-          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/92 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pr-6 backdrop-blur-md lg:backdrop-blur-none">
+          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/95 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pr-6">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -264,7 +264,7 @@ export default function HomeScrollExperience({
           id="features"
           className="min-h-[62svh] lg:min-h-[100svh] flex items-start lg:items-center lg:justify-end px-4 sm:px-6 lg:px-[5vw] pt-8 lg:pt-24 pb-16 lg:pb-14"
         >
-          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/92 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pl-4 backdrop-blur-md lg:backdrop-blur-none space-y-5">
+          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/95 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pl-4 space-y-5">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -332,7 +332,7 @@ export default function HomeScrollExperience({
             </motion.div>
 
             {/* Minimal FAQ Accordion */}
-            <div className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-white/90 dark:bg-[#09090b]/90 p-5 md:p-7 backdrop-blur-md">
+            <div className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-white/95 dark:bg-[#09090b]/95 p-5 md:p-7">
               <h3 className="text-lg font-semibold text-neutral-900 dark:text-[#F4F4F5] mb-4">
                 Frequently Asked Questions
               </h3>
