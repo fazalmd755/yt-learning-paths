@@ -280,3 +280,180 @@ export async function handleNewUserWelcome(user: {
     console.warn(`[Welcome Email] Did not set welcome_email_sent flag because delivery failed: ${result.error}`);
   }
 }
+
+/**
+ * Generate executive, Obsidian-themed HTML for the "Watchlify 2.0 is Here" announcement email.
+ */
+export function generateWatchlify2EmailHtml({
+  displayName,
+  siteUrl,
+}: {
+  displayName?: string | null;
+  siteUrl: string;
+}): string {
+  const firstName =
+    displayName && displayName.trim() ? displayName.trim().split(" ")[0] : "Learner";
+
+  return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Watchlify 2.0 is Here</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #09090b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f4f4f5;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #09090b; padding: 40px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px; background-color: #111114; border: 1px solid #27272a; border-radius: 16px; overflow: hidden;">
+          
+          <!-- Header -->
+          <tr>
+            <td style="padding: 24px 32px; border-bottom: 1px solid #27272a;">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="left" style="vertical-align: middle;">
+                    <table cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="vertical-align: middle; padding-right: 10px;">
+                          <img src="${siteUrl}/icon.svg" width="30" height="30" alt="Watchlify" style="display: block; border-radius: 8px;" />
+                        </td>
+                        <td style="vertical-align: middle;">
+                          <span style="font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: -0.4px;">
+                            Watch<span style="color: #10b981;">lify</span>
+                          </span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" style="vertical-align: middle;">
+                    <span style="display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 600; color: #f4f4f5; background-color: #18181b; border: 1px solid #27272a; border-radius: 999px; letter-spacing: 0.4px;">
+                      2.0 RELEASE
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Hero -->
+          <tr>
+            <td style="padding: 36px 32px 28px;">
+              <h1 style="margin: 0 0 14px; font-size: 26px; font-weight: 700; color: #f4f4f5; line-height: 1.25; letter-spacing: -0.025em;">
+                Watchlify 2.0 is here.
+              </h1>
+              <p style="margin: 0 0 18px; font-size: 15px; line-height: 24px; color: #a1a1aa;">
+                Hi ${firstName},
+              </p>
+              <p style="margin: 0 0 24px; font-size: 15px; line-height: 24px; color: #d4d4d8;">
+                We just shipped our biggest upgrade yet — a calmer, faster, distraction-free study workspace built to help you finish every course you start.
+              </p>
+
+              <!-- What's New Card -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin: 0 0 28px; background-color: #09090b; border: 1px solid #27272a; border-radius: 12px; padding: 20px;">
+                <tr>
+                  <td>
+                    <span style="display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.9px; color: #10b981; font-weight: 700; margin-bottom: 14px;">
+                      What&apos;s New in 2.0
+                    </span>
+
+                    <p style="margin: 0 0 12px; font-size: 14px; line-height: 21px; color: #e4e4e7;">
+                      <strong style="color: #ffffff;">Obsidian Studio UI &amp; 3D Experience</strong><br/>
+                      <span style="color: #a1a1aa;">A refined monochrome dark workspace, cleaner Light mode, and interactive 3D landmarks across Home &amp; Roadmaps.</span>
+                    </p>
+
+                    <p style="margin: 0 0 12px; font-size: 14px; line-height: 21px; color: #e4e4e7;">
+                      <strong style="color: #ffffff;">Smarter 24/7 AI Study Tutor</strong><br/>
+                      <span style="color: #a1a1aa;">Pause-triggered explanations, 1-click AI Note Drafts at your exact timestamp, and quick comprehension quizzes.</span>
+                    </p>
+
+                    <p style="margin: 0; font-size: 14px; line-height: 21px; color: #e4e4e7;">
+                      <strong style="color: #ffffff;">Zero-Friction Course Flow</strong><br/>
+                      <span style="color: #a1a1aa;">Exact-second auto-resume, curated roadmaps, Study Hubs, and verified completion certificates.</span>
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Primary CTA -->
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="left">
+                    <a href="${siteUrl}" style="display: inline-block; padding: 13px 26px; background-color: #ffffff; color: #09090b; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 999px;">
+                      Explore Watchlify 2.0 &rarr;
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 20px 32px; background-color: #09090b; border-top: 1px solid #27272a;">
+              <p style="margin: 0; font-size: 12px; line-height: 18px; color: #71717a;">
+                You received this update because you have a Watchlify account.<br/>
+                <a href="${siteUrl}/settings" style="color: #a1a1aa; text-decoration: underline;">Manage preferences</a> &middot; <a href="${siteUrl}" style="color: #a1a1aa; text-decoration: underline;">watchlify.online</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `.trim();
+}
+
+export async function sendWatchlify2Email({
+  to,
+  displayName,
+}: {
+  to: string;
+  displayName?: string | null;
+}): Promise<{ success: boolean; error?: string; details?: any }> {
+  const resendKey = process.env.RESEND_API_KEY;
+  let from = process.env.RESEND_FROM;
+
+  if (!from || from.includes("yourdomain.com")) {
+    from = "Watchlify <notifications@watchlify.online>";
+  }
+
+  if (!to || !to.includes("@")) {
+    return { success: false, error: "Invalid recipient email" };
+  }
+
+  if (!resendKey || resendKey.trim() === "") {
+    return {
+      success: false,
+      error: "RESEND_API_KEY is not configured in environment variables.",
+    };
+  }
+
+  const siteUrl = getSiteUrl();
+  const subject = "Watchlify 2.0 is here — A calmer way to finish YouTube courses";
+  const html = generateWatchlify2EmailHtml({ displayName, siteUrl });
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${resendKey.trim()}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ from, to, subject, html }),
+    });
+
+    if (!res.ok) {
+      const errorText = await res.text();
+      return { success: false, error: `Resend error (${res.status}): ${errorText}` };
+    }
+
+    const data = await res.json();
+    return { success: true, details: data };
+  } catch (err: any) {
+    return { success: false, error: err?.message || "Unknown error" };
+  }
+}
