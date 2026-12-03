@@ -300,7 +300,7 @@ export default function HomeScrollExperience({
         {/* SECTION 5 — FAQs & CLOSING CTA (100%) */}
         <section
           id="faqs"
-          className="px-4 sm:px-6 md:px-[6vw] pt-10 md:pt-[42svh] pb-20 md:pb-10 pointer-events-auto bg-gradient-to-t from-slate-50 via-slate-50/95 dark:from-[#09090b] dark:via-[#09090b]/95 to-transparent"
+          className="px-4 sm:px-6 md:px-[6vw] pt-10 md:pt-[48svh] pb-20 md:pb-10 pointer-events-auto bg-gradient-to-t from-slate-50 via-slate-50/95 dark:from-[#09090b] dark:via-[#09090b]/95 to-transparent"
         >
           <div className="mx-auto max-w-3xl space-y-14">
             {/* Closing CTA */}
