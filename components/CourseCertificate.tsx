@@ -1,11 +1,8 @@
 "use client";
 
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { WatchlifyIcon } from "@/components/BrandLogo";
-import HexagonalCertBadge from "@/components/HexagonalCertBadge";
-
-const LazyCertificateMedal3D = lazy(() => import("@/components/cert/CertificateMedal3D"));
 
 export interface CertificateModalProps {
   isOpen: boolean;
@@ -29,7 +26,6 @@ export function CertificateModal({
   isCompleted,
 }: CertificateModalProps) {
   const certRef = useRef<HTMLDivElement>(null);
-  const [certTheme, setCertTheme] = useState<"auto" | "light" | "dark">("auto");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -95,7 +91,7 @@ export function CertificateModal({
     doc.open();
     doc.write(`
       <!DOCTYPE html>
-      <html class="${certTheme === "dark" ? "dark" : certTheme === "light" ? "light" : ""}">
+      <html class="${typeof document !== "undefined" && document.documentElement.classList.contains("light") ? "light" : "dark"}">
         <head>
           <title>${courseTitle} - Certificate of Completion</title>
           <meta charset="utf-8" />
@@ -169,30 +165,6 @@ export function CertificateModal({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() =>
-                setCertTheme((prev) => {
-                  if (prev === "dark") return "light";
-                  if (prev === "light") return "dark";
-                  const isCurrentlyLight =
-                    typeof document !== "undefined" &&
-                    document.documentElement.classList.contains("light");
-                  return isCurrentlyLight ? "dark" : "light";
-                })
-              }
-              className="cert-theme-toggle-btn text-xs font-medium px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5"
-              title="Switch between Classic Ivory and Obsidian Dark certificate styles"
-            >
-              <span>🎨</span>
-              <span>
-                {certTheme === "dark"
-                  ? "Obsidian Dark"
-                  : certTheme === "light"
-                  ? "Classic Ivory"
-                  : "Switch Style"}
-              </span>
-            </button>
-            <button
-              type="button"
               onClick={onClose}
               className="cert-modal-close text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors"
               aria-label="Close"
@@ -205,13 +177,7 @@ export function CertificateModal({
         {/* Certificate Canvas */}
         <div
           ref={certRef}
-          className={`certificate-frame relative ${
-            certTheme === "dark"
-              ? "theme-dark"
-              : certTheme === "light"
-              ? "theme-light"
-              : ""
-          } ${!isCompleted ? "locked-preview" : ""}`}
+          className={`certificate-frame relative ${!isCompleted ? "locked-preview" : ""}`}
         >
           {/* Watermark & Lock Overlay for Incomplete Courses */}
           {!isCompleted && (
@@ -282,30 +248,13 @@ export function CertificateModal({
               </div>
 
               <div className="cert-seal-col">
-                <div className="no-print flex flex-col items-center">
-                  <Suspense
-                    fallback={
-                      <HexagonalCertBadge
-                        status={isCompleted ? "completed" : "locked"}
-                        percent={progressPercent}
-                        size="lg"
-                      />
-                    }
-                  >
-                    <LazyCertificateMedal3D
-                      isCompleted={isCompleted}
-                      percent={progressPercent}
-                      size={84}
-                    />
-                  </Suspense>
-                </div>
                 {isCompleted ? (
-                  <div className="cert-gold-seal hidden print:flex">
+                  <div className="cert-gold-seal">
                     <span>★</span>
                     <small>VERIFIED</small>
                   </div>
                 ) : (
-                  <div className="cert-gold-seal locked hidden print:flex" title="Complete course to verify">
+                  <div className="cert-gold-seal locked" title="Complete course to verify">
                     <span>🔒</span>
                     <small>LOCKED</small>
                   </div>
