@@ -317,7 +317,21 @@ export function generateWatchlify2EmailHtml({
                     <table cellpadding="0" cellspacing="0">
                       <tr>
                         <td style="vertical-align: middle; padding-right: 10px;">
-                          <img src="${siteUrl}/icon.svg" width="30" height="30" alt="Watchlify" style="display: block; border-radius: 8px;" />
+                          <div style="width: 32px; height: 32px; background-color: #09090b; border: 1px solid #27272a; border-radius: 8px; display: inline-block; overflow: hidden;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="32" height="32" style="display: block;">
+                              <defs>
+                                <linearGradient id="wl-mail-g" x1="80" y1="100" x2="440" y2="400" gradientUnits="userSpaceOnUse">
+                                  <stop offset="0" stop-color="#10B981"/>
+                                  <stop offset="1" stop-color="#22D3EE"/>
+                                </linearGradient>
+                              </defs>
+                              <rect width="512" height="512" rx="112" fill="#09090b"/>
+                              <g transform="translate(0,14)">
+                                <path d="M96 150 L176 366 L256 226 L336 366 L416 150" fill="none" stroke="url(#wl-mail-g)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M236 100 L236 172 L294 136 Z" fill="url(#wl-mail-g)" stroke="url(#wl-mail-g)" stroke-width="14" stroke-linejoin="round"/>
+                              </g>
+                            </svg>
+                          </div>
                         </td>
                         <td style="vertical-align: middle;">
                           <span style="font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: -0.4px;">
