@@ -10,42 +10,42 @@
   --font-plus-jakarta: var(--font-sans);
   --font-jetbrains-mono: var(--font-mono);
 
-  /* Surfaces & Backgrounds (Dark: Obsidian Forest Slate) */
-  --background: #0d1210;
-  --paper: #0d1210;
-  --foreground: #f2f5f3;
-  --surface: #141b18;
-  --surface-raised: #18221e;
-  --surface-hover: #1e2823;
-  --surface-muted: #19211d;
+  /* Surfaces & Backgrounds (Dark: Pure Obsidian Black) */
+  --background: #09090b;
+  --paper: #09090b;
+  --foreground: #f4f4f5;
+  --surface: #111114;
+  --surface-raised: #16161a;
+  --surface-hover: #1c1c21;
+  --surface-muted: #141418;
 
   /* Typography & Ink */
-  --ink: #f2f5f3;
-  --ink-soft: #9eaba3;
-  --muted: #74837a;
-  --subtle: #526058;
+  --ink: #f4f4f5;
+  --ink-soft: #a1a1aa;
+  --muted: #71717a;
+  --subtle: #52525b;
 
   /* Lines & Borders (clean 1px ring overlay) */
-  --line: rgba(242, 245, 243, 0.08);
-  --line-strong: rgba(242, 245, 243, 0.16);
-  --line-subtle: rgba(242, 245, 243, 0.04);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --line-subtle: rgba(255, 255, 255, 0.04);
 
-  /* Brand Colors: Luminous Clean Sage-Lime & Deep Jade */
-  --lime: #8fc73a;
-  --lime-dark: #76a82d;
-  --primary: #8fc73a;
-  --primary-hover: #7ba830;
-  --primary-foreground: #0d1210;
+  /* Brand Colors: Executive Monochrome Contrast in Dark Mode */
+  --lime: #f4f4f5;
+  --lime-dark: #d4d4d8;
+  --primary: #ffffff;
+  --primary-hover: #e4e4e7;
+  --primary-foreground: #09090b;
   --secondary: #38bdf8;
-  --accent-lime-soft: rgba(143, 199, 58, 0.14);
-  --accent-lime-fg: #dcf89a;
+  --accent-lime-soft: rgba(255, 255, 255, 0.08);
+  --accent-lime-fg: #f4f4f5;
 
   /* Universal 22px Cards & Depth Tokens */
   --card-radius: 22px;
-  --card-border: rgba(242, 245, 243, 0.08);
-  --card-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.45);
-  --card-shadow-hover: 0 12px 36px -4px rgba(0, 0, 0, 0.65);
-  --nav-bg: rgba(13, 18, 16, 0.85);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.55);
+  --card-shadow-hover: 0 12px 36px -4px rgba(0, 0, 0, 0.75);
+  --nav-bg: rgba(9, 9, 11, 0.85);
 }
 
 * { box-sizing: border-box; }
@@ -337,16 +337,16 @@ button:active:not(:disabled),
 /* Dark Mode Button: Vibrant High-Contrast Brand Lime */
 html.dark .hero-url-submit-btn,
 :root:not(.light) .hero-url-submit-btn {
-  background: #8fc73a !important;
-  color: #0b120c !important;
-  box-shadow: 0 2px 10px rgba(143, 199, 58, 0.3) !important;
+  background: #ffffff !important;
+  color: #09090b !important;
+  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.12) !important;
 }
 
 html.dark .hero-url-submit-btn:hover:not(:disabled),
 :root:not(.light) .hero-url-submit-btn:hover:not(:disabled) {
-  background: #a2de43 !important;
+  background: #e4e4e7 !important;
   transform: translateY(-1px) !important;
-  box-shadow: 0 4px 18px rgba(143, 199, 58, 0.45) !important;
+  box-shadow: 0 4px 18px rgba(255, 255, 255, 0.2) !important;
 }
 
 /* Light Mode Button: Deep Forest Jade */

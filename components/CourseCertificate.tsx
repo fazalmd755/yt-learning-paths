@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { WatchlifyIcon } from "@/components/BrandLogo";
+import HexagonalCertBadge from "@/components/HexagonalCertBadge";
+
+const LazyCertificateMedal3D = lazy(() => import("@/components/cert/CertificateMedal3D"));
 
 export interface CertificateModalProps {
   isOpen: boolean;
@@ -279,13 +282,30 @@ export function CertificateModal({
               </div>
 
               <div className="cert-seal-col">
+                <div className="no-print flex flex-col items-center">
+                  <Suspense
+                    fallback={
+                      <HexagonalCertBadge
+                        status={isCompleted ? "completed" : "locked"}
+                        percent={progressPercent}
+                        size="lg"
+                      />
+                    }
+                  >
+                    <LazyCertificateMedal3D
+                      isCompleted={isCompleted}
+                      percent={progressPercent}
+                      size={84}
+                    />
+                  </Suspense>
+                </div>
                 {isCompleted ? (
-                  <div className="cert-gold-seal">
+                  <div className="cert-gold-seal hidden print:flex">
                     <span>★</span>
                     <small>VERIFIED</small>
                   </div>
                 ) : (
-                  <div className="cert-gold-seal locked" title="Complete course to verify">
+                  <div className="cert-gold-seal locked hidden print:flex" title="Complete course to verify">
                     <span>🔒</span>
                     <small>LOCKED</small>
                   </div>

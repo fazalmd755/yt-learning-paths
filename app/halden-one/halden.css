@@ -1,0 +1,90 @@
+/* HALDEN ONE — Scoped Studio-Quiet Theme & Layout */
+
+body:has(.halden-experience) {
+  background-color: #0b0c10 !important;
+  color: #f4f4f5 !important;
+  margin: 0;
+  padding: 0 !important;
+}
+
+body:has(.halden-experience) > .site-header,
+body:has(.halden-experience) > .mobile-bottom-nav,
+body:has(.halden-experience) > .app-background-layer {
+  display: none !important;
+}
+
+.halden-experience {
+  --halden-bg: #0b0c10;
+  --halden-surface: #12141a;
+  --halden-text: #f4f4f5;
+  --halden-muted: #8b8f9a;
+  --halden-accent: #f2a65a;
+  --halden-line: rgba(244, 244, 245, 0.08);
+  background-color: var(--halden-bg);
+  color: var(--halden-text);
+  font-family: var(--font-halden-body), -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.halden-experience ::selection {
+  background: rgba(242, 166, 90, 0.28);
+  color: #f4f4f5;
+}
+
+.halden-heading {
+  font-family: var(--font-halden-display), sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.halden-canvas-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.halden-content-layer {
+  position: relative;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.halden-interactive {
+  pointer-events: auto;
+}
+
+.halden-section {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 5.5rem 6vw;
+}
+
+/* Mobile-first 360px+ layout: reserve top viewport for 3D headphones so text never overlaps */
+@media (max-width: 767px) {
+  .halden-section {
+    align-items: flex-end;
+    padding: 2rem 1.25rem 3.25rem;
+    min-height: 100svh;
+  }
+
+  .halden-section-inner {
+    width: 100%;
+    padding-top: 44svh;
+    background: linear-gradient(
+      to top,
+      rgba(11, 12, 16, 0.94) 55%,
+      rgba(11, 12, 16, 0.65) 82%,
+      rgba(11, 12, 16, 0) 100%
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halden-experience * {
+    scroll-behavior: auto !important;
+  }
+}

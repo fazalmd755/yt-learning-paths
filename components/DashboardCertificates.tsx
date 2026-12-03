@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import type { CourseSummary } from "@/lib/data";
 import { CertificateModal } from "@/components/CourseCertificate";
 import HexagonalCertBadge, { BadgeTheme } from "@/components/HexagonalCertBadge";
 import CertificateUnlockNotification from "@/components/CertificateUnlockNotification";
+
+const LazyCertificateMedal3D = lazy(() => import("@/components/cert/CertificateMedal3D"));
 
 interface Props {
   courses: CourseSummary[];
@@ -130,12 +132,23 @@ export default function DashboardCertificates({ courses, userName = "Learner" }:
               title={`Click to view & download certificate for "${featuredEarned.title}"`}
             >
               <div className="shrink-0 flex items-center justify-center">
-                <HexagonalCertBadge
-                  status="completed"
-                  percent={100}
-                  theme={getCourseBadgeTheme(featuredEarned.id, 0)}
-                  size="lg"
-                />
+                <Suspense
+                  fallback={
+                    <HexagonalCertBadge
+                      status="completed"
+                      percent={100}
+                      theme={getCourseBadgeTheme(featuredEarned.id, 0)}
+                      size="lg"
+                    />
+                  }
+                >
+                  <LazyCertificateMedal3D
+                    isCompleted={true}
+                    percent={100}
+                    theme={getCourseBadgeTheme(featuredEarned.id, 0)}
+                    size={84}
+                  />
+                </Suspense>
               </div>
               <div className="leetcode-featured-info min-w-0 flex-1 pl-1">
                 <span

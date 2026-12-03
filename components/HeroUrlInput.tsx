@@ -39,10 +39,10 @@ export default function HeroUrlInput() {
     <div className="w-full max-w-2xl mx-auto my-6 px-2 sm:px-0">
       <form
         onSubmit={handleSubmit}
-        className="hero-url-form relative flex flex-row items-center justify-between rounded-full border border-black/10 dark:border-white/15 bg-white/95 dark:bg-[#141b18]/95 p-1.5 sm:p-2 shadow-2xl backdrop-blur-2xl transition-all focus-within:border-emerald-500/80 focus-within:ring-2 focus-within:ring-emerald-500/25"
+        className="hero-url-form relative flex flex-row items-center justify-between rounded-full border border-black/10 dark:border-white/15 bg-white/95 dark:bg-zinc-900/95 p-1.5 sm:p-2 shadow-2xl backdrop-blur-2xl transition-all focus-within:border-neutral-900/40 dark:focus-within:border-white/35 focus-within:ring-2 focus-within:ring-neutral-900/10 dark:focus-within:ring-white/10"
       >
         <div className="flex flex-1 items-center gap-2.5 sm:gap-3 pl-3 sm:pl-4 pr-2 min-w-0">
-          <PlayIcon size={18} className="text-emerald-500 dark:text-emerald-400 shrink-0" />
+          <PlayIcon size={18} className="text-emerald-600 dark:text-zinc-300 shrink-0" />
           <input
             type="text"
             value={url}
