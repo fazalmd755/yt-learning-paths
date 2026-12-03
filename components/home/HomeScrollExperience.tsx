@@ -95,7 +95,7 @@ export default function HomeScrollExperience({
       <div className="relative z-10 pointer-events-none">
         {/* SECTION 1 — HERO (0%) */}
         <section className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center px-5 sm:px-8 md:px-[5vw] pt-4 sm:pt-6 md:pt-24 pb-20 md:pb-12">
-          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-7 sm:p-9 md:p-0 md:pr-4">
+          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/90 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent shadow-[0_12px_36px_-12px_rgba(15,23,42,0.08)] md:shadow-none dark:shadow-none p-7 sm:p-9 md:p-0 md:pr-4">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
@@ -135,7 +135,7 @@ export default function HomeScrollExperience({
                 </a>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-neutral-500 dark:text-[#8B8F9A]">
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-neutral-500 dark:text-[#8B8F9A]">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckIcon size={13} className="text-emerald-500" />
                   Free forever
@@ -332,7 +332,7 @@ export default function HomeScrollExperience({
             </motion.div>
 
             {/* Minimal FAQ Accordion */}
-            <div className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-white/95 dark:bg-[#09090b]/95 p-5 md:p-7">
+            <div className="rounded-2xl border border-neutral-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#09090b]/95 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.07)] dark:shadow-none p-5 md:p-7">
               <h3 className="text-lg font-semibold text-neutral-900 dark:text-[#F4F4F5] mb-4">
                 Frequently Asked Questions
               </h3>

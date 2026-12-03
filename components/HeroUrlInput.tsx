@@ -50,7 +50,7 @@ export default function HeroUrlInput() {
               setUrl(e.target.value);
               if (error) setError(null);
             }}
-            placeholder="Paste any YouTube playlist or video URL..."
+            placeholder="Paste YouTube playlist or video URL..."
             className="hero-url-raw-input w-full bg-transparent text-xs sm:text-sm text-neutral-900 dark:text-white placeholder-neutral-500 dark:placeholder-neutral-400 focus:outline-none min-w-0"
             aria-label="YouTube playlist or video URL"
           />

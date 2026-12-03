@@ -83,6 +83,15 @@ a { color: inherit; text-decoration: none; }
 ::-webkit-scrollbar-thumb:hover {
   background: #3c424d;
 }
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
 
 /* Tabular figures for stats, counters, durations, timers */
 .goal-number,
@@ -323,7 +332,7 @@ button:active:not(:disabled),
   gap: 8px !important;
   border-radius: 9999px !important;
   height: 44px !important;
-  padding: 0 22px !important;
+  padding: 0 18px !important;
   font-family: var(--font-sans) !important;
   font-size: 13.5px !important;
   font-weight: 700 !important;
@@ -370,7 +379,7 @@ html.light .hero-url-form {
 }
 
 .hero-url-submit-btn:disabled {
-  opacity: 0.75 !important;
+  opacity: 0.88 !important;
   cursor: default !important;
   transform: none !important;
 }
@@ -1402,6 +1411,15 @@ body { background: var(--background); color: var(--foreground); }
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #3c424d;
+}
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 /* Tabular figures for stats, counters, durations, timers */

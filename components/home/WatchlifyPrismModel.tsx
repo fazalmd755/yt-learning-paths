@@ -255,9 +255,9 @@ export default function WatchlifyPrismModel({
       targetRotX = lerp(0.2, 0.12, k);
       targetRotY = lerp(-0.52, 0.45, k);
     } else {
-      const k = smoothstep(0.75, 0.92, progress);
+      const k = smoothstep(0.70, 0.84, progress);
       targetX = lerp(compact ? 0 : -sideX, 0, k);
-      targetY = compact ? 0.05 : lerp(0.04, vh * 0.26, k);
+      targetY = compact ? 0.05 : lerp(0.04, vh * 0.30, k);
       targetScale = compact ? fitScale : lerp(fitScale, fitScale * 0.72, k);
       targetRotX = lerp(0.12, 0.08, k);
       targetRotY = lerp(0.45, -0.22, k);
