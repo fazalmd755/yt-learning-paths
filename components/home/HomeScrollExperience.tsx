@@ -33,18 +33,15 @@ interface HomeScrollExperienceProps {
 const ARCHITECTURE_LAYERS = [
   {
     name: "Zero-Distraction Player",
-    detail:
-      "Strips away recommended feeds, shorts, and comments — leaving only your video and exact-second auto-resume.",
+    detail: "No feeds, no shorts, no comments. Exact-second auto-resume across devices.",
   },
   {
     name: "Timestamped Notes",
-    detail:
-      "Rich study notes anchored to the exact second of the lecture. Click any timestamp to jump straight back.",
+    detail: "Anchor notes to the exact second. Click any timestamp to jump straight back.",
   },
   {
     name: "24/7 AI Study Tutor",
-    detail:
-      "Instant lesson takeaways, practice quizzes, and contextual doubt resolution synced to where you paused.",
+    detail: "Instant takeaways, practice quizzes, and contextual doubt resolution.",
   },
 ];
 
@@ -111,10 +108,9 @@ export default function HomeScrollExperience({
                 </span>
               </h1>
 
-              <p className="mt-5 text-sm sm:text-base md:text-lg text-neutral-600 dark:text-[#8B8F9A] leading-relaxed max-w-lg">
-                Paste any YouTube playlist URL to turn it into a calm, ad-free
-                course with exact-second auto-resume, timestamped notes, and
-                daily study streaks.
+              <p className="mt-4 text-sm sm:text-base text-neutral-600 dark:text-[#8B8F9A] leading-relaxed max-w-md">
+                Turn any YouTube playlist into a calm, structured course with
+                timestamped notes and daily study streaks.
               </p>
 
               {/* Frictionless Try-It-Now URL Input */}
@@ -139,24 +135,24 @@ export default function HomeScrollExperience({
                 </a>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-neutral-500 dark:text-[#8B8F9A]">
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-neutral-500 dark:text-[#8B8F9A]">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckIcon size={13} className="text-emerald-500" />
-                  100% Free forever
+                  Free forever
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckIcon size={13} className="text-emerald-500" />
-                  Zero algorithmic traps
+                  Zero distractions
                 </span>
                 <Link
                   href="/syllabus/select"
-                  className="underline underline-offset-4 hover:text-emerald-400 transition"
+                  className="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white transition"
                 >
                   Explore playlists
                 </Link>
                 <Link
                   href="/planner"
-                  className="underline underline-offset-4 hover:text-emerald-400 transition"
+                  className="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white transition"
                 >
                   Plan your week
                 </Link>
@@ -165,59 +161,53 @@ export default function HomeScrollExperience({
           </div>
         </section>
 
-        {/* SECTION 2 — DISTRACTION-FREE COMPARISON (25%) */}
+        {/* SECTION 2 — DISTRACTION-FREE FOCUS (25%) */}
         <section
           id="comparison"
           className="min-h-[62svh] lg:min-h-[100svh] flex items-start lg:items-center lg:justify-end px-4 sm:px-6 lg:px-[5vw] pt-8 lg:pt-24 pb-16 lg:pb-14"
         >
-          <div className="w-full max-w-2xl lg:max-w-[45%] pointer-events-auto">
+          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/92 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none p-5 sm:p-6 lg:p-0 lg:pl-4">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-white/90 dark:bg-[#0B0C10]/85 p-6 md:p-8 backdrop-blur-md"
             >
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5] leading-tight">
-                Why learning on regular YouTube fails.
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5] leading-tight">
+                Designed to finish courses, not feed algorithms.
               </h2>
-              <p className="mt-2.5 text-sm text-neutral-600 dark:text-[#8B8F9A]">
-                YouTube is optimized to keep you watching random videos. Watchlify is built to help you finish courses.
+              <p className="mt-3 text-sm text-neutral-600 dark:text-[#8B8F9A] leading-relaxed">
+                Regular YouTube pulls you into shorts and sidebars. Watchlify leaves only your syllabus, your notes, and your progress.
               </p>
 
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 pt-6 border-t border-neutral-200/70 dark:border-white/[0.08]">
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400 dark:text-[#8B8F9A]">
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-5 pt-5 border-t border-neutral-200/70 dark:border-white/[0.08]">
+                <div className="space-y-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400 dark:text-zinc-500">
                     Regular YouTube
                   </p>
-                  <ul className="space-y-2.5 text-xs text-neutral-600 dark:text-[#8B8F9A]">
-                    <li>— Clickbait sidebars &amp; infinite shorts</li>
-                    <li>— Loses your exact timestamp across devices</li>
-                    <li>— No synced study notes</li>
-                    <li>— Zero daily habit accountability</li>
+                  <ul className="space-y-1.5 text-xs text-neutral-600 dark:text-[#8B8F9A]">
+                    <li>— Clickbait sidebars &amp; shorts</li>
+                    <li>— Lost timestamps across devices</li>
+                    <li>— Zero habit accountability</li>
                   </ul>
                 </div>
 
-                <div className="space-y-3">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                    Watchlify Workspace
+                <div className="space-y-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                    Watchlify
                   </p>
-                  <ul className="space-y-2.5 text-xs text-neutral-800 dark:text-[#F4F4F5]">
+                  <ul className="space-y-1.5 text-xs text-neutral-800 dark:text-[#F4F4F5]">
                     <li className="flex items-start gap-2">
                       <CheckIcon size={13} className="text-emerald-500 mt-0.5 shrink-0" />
-                      <span>Pure syllabus view with zero feeds</span>
+                      <span>Pure syllabus with zero feeds</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckIcon size={13} className="text-emerald-500 mt-0.5 shrink-0" />
-                      <span>Exact-second auto-resume everywhere</span>
+                      <span>Exact-second auto-resume</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckIcon size={13} className="text-emerald-500 mt-0.5 shrink-0" />
-                      <span>Synced timestamp notes &amp; AI tutor</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <CheckIcon size={13} className="text-emerald-500 mt-0.5 shrink-0" />
-                      <span>Daily goals, streaks &amp; reminders</span>
+                      <span>Daily streaks &amp; AI tutor</span>
                     </li>
                   </ul>
                 </div>
@@ -228,18 +218,18 @@ export default function HomeScrollExperience({
 
         {/* SECTION 3 — EXPLODED ARCHITECTURE (50%) */}
         <section className="min-h-[62svh] lg:min-h-[100svh] flex items-start lg:items-center px-4 sm:px-6 lg:px-[5vw] pt-8 lg:pt-24 pb-16 lg:pb-14">
-          <div className="w-full max-w-2xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/92 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pr-6 backdrop-blur-md lg:backdrop-blur-none">
+          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/92 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pr-6 backdrop-blur-md lg:backdrop-blur-none">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5]">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5]">
                 Structured learning. Zero friction.
               </h2>
 
-              <ul className="mt-7 space-y-5 border-l border-emerald-500/40 pl-5">
+              <ul className="mt-6 space-y-4 border-l border-emerald-500/40 pl-5">
                 {ARCHITECTURE_LAYERS.map((layer, idx) => (
                   <motion.li
                     key={layer.name}
@@ -255,7 +245,7 @@ export default function HomeScrollExperience({
                   >
                     <div className="flex items-center gap-2">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                      <h3 className="text-base font-semibold text-neutral-900 dark:text-[#F4F4F5]">
+                      <h3 className="text-sm sm:text-base font-semibold text-neutral-900 dark:text-[#F4F4F5]">
                         {layer.name}
                       </h3>
                     </div>
@@ -274,34 +264,31 @@ export default function HomeScrollExperience({
           id="features"
           className="min-h-[62svh] lg:min-h-[100svh] flex items-start lg:items-center lg:justify-end px-4 sm:px-6 lg:px-[5vw] pt-8 lg:pt-24 pb-16 lg:pb-14"
         >
-          <div className="w-full max-w-2xl lg:max-w-[45%] pointer-events-auto">
+          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/92 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pl-4 backdrop-blur-md lg:backdrop-blur-none space-y-5">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-white/90 dark:bg-[#0B0C10]/85 p-6 md:p-8 backdrop-blur-md space-y-6"
+              className="space-y-5"
             >
               <div>
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5]">
-                  Built for serious self-directed learners
+                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5]">
+                  Built for serious self-directed learners.
                 </h2>
                 <p className="mt-2 text-sm text-neutral-600 dark:text-[#8B8F9A]">
-                  Whether you are preparing for competitive exams, mastering full-stack engineering, or organizing semester playlists.
+                  From GATE &amp; CS crash courses to full-stack engineering roadmaps.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4 border-t border-neutral-200/70 dark:border-white/[0.08]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-neutral-200/70 dark:border-white/[0.08]">
                 {highlights.map((item) => (
-                  <div key={item.number} className="space-y-1.5">
+                  <div key={item.number} className="space-y-1">
                     <h3 className="text-sm font-semibold text-neutral-900 dark:text-[#F4F4F5]">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                      {item.subtitle}
-                    </p>
                     <p className="text-xs text-neutral-600 dark:text-[#8B8F9A] leading-relaxed">
-                      {item.description}
+                      {item.subtitle}
                     </p>
                   </div>
                 ))}
@@ -331,7 +318,7 @@ export default function HomeScrollExperience({
                 </span>
               </h2>
               <p className="text-sm sm:text-base text-neutral-600 dark:text-[#8B8F9A] max-w-lg mx-auto">
-                Join learners who study with intention on Watchlify. Free forever with your Google account.
+                Free forever with your Google account.
               </p>
               <div className="pt-2">
                 <Link
@@ -345,7 +332,7 @@ export default function HomeScrollExperience({
             </motion.div>
 
             {/* Minimal FAQ Accordion */}
-            <div className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-white/90 dark:bg-[#0B0C10]/90 p-5 md:p-7 backdrop-blur-md">
+            <div className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-white/90 dark:bg-[#09090b]/90 p-5 md:p-7 backdrop-blur-md">
               <h3 className="text-lg font-semibold text-neutral-900 dark:text-[#F4F4F5] mb-4">
                 Frequently Asked Questions
               </h3>
