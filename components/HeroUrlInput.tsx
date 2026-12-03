@@ -36,7 +36,7 @@ export default function HeroUrlInput() {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto my-6 px-2 sm:px-0">
+    <div className="w-full max-w-2xl mx-auto my-6">
       <form
         onSubmit={handleSubmit}
         className="hero-url-form relative flex flex-row items-center justify-between rounded-full border border-black/10 dark:border-white/15 bg-white/95 dark:bg-zinc-900/95 p-1.5 sm:p-2 shadow-2xl backdrop-blur-2xl transition-all focus-within:border-neutral-900/40 dark:focus-within:border-white/35 focus-within:ring-2 focus-within:ring-neutral-900/10 dark:focus-within:ring-white/10"

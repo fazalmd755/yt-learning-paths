@@ -94,14 +94,14 @@ export default function HomeScrollExperience({
       {/* Foreground Content Layer */}
       <div className="relative z-10 pointer-events-none">
         {/* SECTION 1 — HERO (0%) */}
-        <section className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center px-4 sm:px-6 md:px-[5vw] pt-4 sm:pt-6 md:pt-24 pb-20 md:pb-12">
-          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-5 sm:p-6 md:p-0 md:pr-4">
+        <section className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center px-5 sm:px-8 md:px-[5vw] pt-4 sm:pt-6 md:pt-24 pb-20 md:pb-12">
+          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-7 sm:p-9 md:p-0 md:pr-4">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h1 className="text-3xl sm:text-4xl md:text-3xl lg:text-4xl xl:text-6xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5] leading-[1.06]">
+              <h1 className="text-[1.75rem] sm:text-4xl md:text-3xl lg:text-4xl xl:text-6xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5] leading-[1.12]">
                 The world&apos;s best education is on YouTube.{" "}
                 <span className="text-emerald-600 dark:text-emerald-400">
                   The worst distractions are too.
@@ -164,9 +164,9 @@ export default function HomeScrollExperience({
         {/* SECTION 2 — DISTRACTION-FREE FOCUS (25%) */}
         <section
           id="comparison"
-          className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center md:justify-end px-4 sm:px-6 md:px-[5vw] pt-8 md:pt-24 pb-16 md:pb-14"
+          className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center md:justify-end px-5 sm:px-8 md:px-[5vw] pt-8 md:pt-24 pb-16 md:pb-14"
         >
-          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-5 sm:p-6 md:p-0 md:pl-4">
+          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-7 sm:p-9 md:p-0 md:pl-4">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -217,8 +217,8 @@ export default function HomeScrollExperience({
         </section>
 
         {/* SECTION 3 — EXPLODED ARCHITECTURE (50%) */}
-        <section className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center px-4 sm:px-6 md:px-[5vw] pt-8 md:pt-24 pb-16 md:pb-14">
-          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-5 sm:p-6 md:p-0 md:pr-6">
+        <section className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center px-5 sm:px-8 md:px-[5vw] pt-8 md:pt-24 pb-16 md:pb-14">
+          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-7 sm:p-9 md:p-0 md:pr-6">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -262,9 +262,9 @@ export default function HomeScrollExperience({
         {/* SECTION 4 — CURATED WORKFLOWS & USE CASES (75%) */}
         <section
           id="features"
-          className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center md:justify-end px-4 sm:px-6 md:px-[5vw] pt-8 md:pt-24 pb-16 md:pb-14"
+          className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center md:justify-end px-5 sm:px-8 md:px-[5vw] pt-8 md:pt-24 pb-16 md:pb-14"
         >
-          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-5 sm:p-6 md:p-0 md:pl-4 space-y-5">
+          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-7 sm:p-9 md:p-0 md:pl-4 space-y-5">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
