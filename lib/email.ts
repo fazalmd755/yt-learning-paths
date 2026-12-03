@@ -317,18 +317,13 @@ export function generateWatchlify2EmailHtml({
                     <table cellpadding="0" cellspacing="0">
                       <tr>
                         <td style="vertical-align: middle; padding-right: 10px;">
-                          <div style="width: 32px; height: 32px; background-color: #09090b; border: 1px solid #27272a; border-radius: 8px; display: inline-block; overflow: hidden;">
-                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="32" height="32" style="display: block;">
-                              <defs>
-                                <linearGradient id="wl-mail-g" x1="80" y1="100" x2="440" y2="400" gradientUnits="userSpaceOnUse">
-                                  <stop offset="0" stop-color="#10B981"/>
-                                  <stop offset="1" stop-color="#22D3EE"/>
-                                </linearGradient>
-                              </defs>
+                          <div style="width: 34px; height: 34px; background-color: #09090b; border: 1px solid #27272a; border-radius: 9px; display: inline-block; overflow: hidden;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="34" height="34" style="display: block;">
                               <rect width="512" height="512" rx="112" fill="#09090b"/>
                               <g transform="translate(0,14)">
-                                <path d="M96 150 L176 366 L256 226 L336 366 L416 150" fill="none" stroke="url(#wl-mail-g)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M236 100 L236 172 L294 136 Z" fill="url(#wl-mail-g)" stroke="url(#wl-mail-g)" stroke-width="14" stroke-linejoin="round"/>
+                                <path d="M96 150 L176 366 L256 226" fill="none" stroke="#10B981" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M256 226 L336 366 L416 150" fill="none" stroke="#22D3EE" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M236 100 L236 172 L294 136 Z" fill="#22D3EE" stroke="#22D3EE" stroke-width="14" stroke-linejoin="round"/>
                               </g>
                             </svg>
                           </div>
