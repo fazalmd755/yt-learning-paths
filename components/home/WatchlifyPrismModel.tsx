@@ -98,16 +98,16 @@ export default function WatchlifyPrismModel({
   const playTriangleRef = useRef<THREE.Mesh>(null);
   const watchlifyWRef = useRef<THREE.Group>(null);
 
-  const { size } = useThree();
-  const isCompact = size.width < 1024;
-  const sideOffset = isCompact ? 0 : Math.min(1.18, Math.max(0.95, size.width / 1220));
-  const baseScale = isCompact
-    ? Math.min(0.7, Math.max(0.54, size.width / 700))
-    : Math.min(1.0, Math.max(0.76, size.width / 1440));
+  const { size, viewport } = useThree();
+  const isCompact = typeof window !== "undefined" ? window.innerWidth < 1024 : size.width < 1024;
+  const initialSideX = isCompact ? 0 : viewport.width * 0.27;
+  const initialScale = isCompact
+    ? Math.min(0.95, (viewport.width * 0.56) / 1.9, (viewport.height * 0.68) / 1.3)
+    : Math.min(0.96, (viewport.width * 0.3) / 1.9, (viewport.height * 0.48) / 1.3);
 
   const animRef = useRef({
-    posX: isCompact ? 0 : sideOffset,
-    posY: isCompact ? 0.66 : 0.04,
+    posX: initialSideX,
+    posY: isCompact ? 0.05 : 0.04,
     posZ: 0,
     rotX: 0.12,
     rotY: -0.42,
@@ -115,7 +115,7 @@ export default function WatchlifyPrismModel({
     explode: 0,
     morph: 0,
     spin: 0,
-    scale: baseScale,
+    scale: initialScale,
   });
 
   // Precompute 4 cylinder segments for Watchlify's transparent "W" open-book spine
@@ -221,40 +221,49 @@ export default function WatchlifyPrismModel({
     // Morph progress: 0 = Pure YouTube Red logo, 1 = Transparent Watchlify W + Play logo
     const targetMorph = smoothstep(0.06, 0.34, progress);
 
+    // Dynamic viewport-aware bounds (matches CSS lg: 1024px breakpoint via window.innerWidth)
+    const compact = typeof window !== "undefined" ? window.innerWidth < 1024 : state.size.width < 1024;
+    const vw = state.viewport.width;
+    const vh = state.viewport.height;
+    const sideX = compact ? 0 : vw * 0.27;
+    const fitScale = compact
+      ? Math.min(0.95, (vw * 0.56) / 1.9, (vh * 0.68) / 1.3)
+      : Math.min(0.96, (vw * 0.3) / 1.9, (vh * 0.48) / 1.3);
+
     // Choreography across page scroll (0 -> 1)
-    let targetX = isCompact ? 0 : sideOffset;
-    let targetY = isCompact ? 0.66 : 0.04;
-    let targetZ = isCompact ? -0.55 : 0;
+    let targetX = compact ? 0 : sideX;
+    let targetY = compact ? 0.05 : 0.04;
+    let targetZ = 0;
     let targetRotX = 0.12;
     let targetRotY = -0.42;
     let targetRotZ = -0.03;
-    let targetScale = baseScale;
+    let targetScale = fitScale;
 
-    if (progress < 0.25) {
-      const k = smoothstep(0.0, 0.25, progress);
-      targetX = lerp(isCompact ? 0 : sideOffset, isCompact ? 0 : -sideOffset * 0.92, k);
+    if (progress < 0.22) {
+      const k = smoothstep(0.0, 0.22, progress);
+      targetX = lerp(compact ? 0 : sideX, compact ? 0 : -sideX, k);
       targetRotX = lerp(0.12, 0.06, k);
       targetRotY = lerp(-0.42, Math.PI * 0.32, k);
-    } else if (progress < 0.5) {
-      const k = smoothstep(0.25, 0.44, progress);
-      targetX = lerp(isCompact ? 0 : -sideOffset * 0.92, isCompact ? 0 : sideOffset * 1.04, k);
+    } else if (progress < 0.44) {
+      const k = smoothstep(0.24, 0.42, progress);
+      targetX = lerp(compact ? 0 : -sideX, compact ? 0 : sideX, k);
       targetRotX = lerp(0.06, 0.2, k);
       targetRotY = lerp(Math.PI * 0.32, -0.52, k);
-    } else if (progress < 0.75) {
-      const k = smoothstep(0.5, 0.75, progress);
-      targetX = lerp(isCompact ? 0 : sideOffset * 1.04, isCompact ? 0 : -sideOffset * 0.92, k);
+    } else if (progress < 0.72) {
+      const k = smoothstep(0.45, 0.58, progress);
+      targetX = lerp(compact ? 0 : sideX, compact ? 0 : -sideX, k);
       targetRotX = lerp(0.2, 0.12, k);
       targetRotY = lerp(-0.52, 0.45, k);
     } else {
-      const k = smoothstep(0.75, 0.95, progress);
-      targetX = lerp(isCompact ? 0 : -sideOffset * 0.92, 0, k);
-      targetY = lerp(isCompact ? 0.66 : 0.04, isCompact ? 0.78 : 0.95, k);
-      targetScale = lerp(baseScale, baseScale * 0.72, k);
+      const k = smoothstep(0.75, 0.92, progress);
+      targetX = lerp(compact ? 0 : -sideX, 0, k);
+      targetY = compact ? 0.05 : lerp(0.04, vh * 0.26, k);
+      targetScale = compact ? fitScale : lerp(fitScale, fitScale * 0.72, k);
       targetRotX = lerp(0.12, 0.08, k);
       targetRotY = lerp(0.45, -0.22, k);
     }
 
-    const mouseFactor = reducedMotion || isCompact ? 0 : 1;
+    const mouseFactor = reducedMotion || compact ? 0 : 1;
     const pointerX = state.pointer.x * 0.18 * mouseFactor;
     const pointerY = state.pointer.y * 0.12 * mouseFactor;
     const idleYaw = reducedMotion ? 0 : Math.sin(animRef.current.spin) * 0.14;
