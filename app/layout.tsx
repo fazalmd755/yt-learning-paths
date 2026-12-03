@@ -5,6 +5,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import SiteHeader from "@/components/SiteHeader";
 import ThemeToggle from "@/components/ThemeToggle";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
+import MobileDesktopTip from "@/components/MobileDesktopTip";
 import AnimatedBackground from "@/components/AnimatedBackground";
 import InitialSplashLoader from "@/components/InitialSplashLoader";
 import { WatchlifyIcon } from "@/components/BrandLogo";
@@ -308,6 +309,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         {children}
         <PwaInstallPrompt />
+        <MobileDesktopTip />
 
         {/* Mobile Bottom Navigation — only visible on small screens via CSS */}
         <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
