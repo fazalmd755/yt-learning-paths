@@ -94,14 +94,14 @@ export default function HomeScrollExperience({
       {/* Foreground Content Layer */}
       <div className="relative z-10 pointer-events-none">
         {/* SECTION 1 — HERO (0%) */}
-        <section className="min-h-[62svh] lg:min-h-[100svh] flex items-start lg:items-center px-4 sm:px-6 lg:px-[5vw] pt-16 sm:pt-14 lg:pt-24 pb-24 lg:pb-12">
-          <div className="w-full max-w-2xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/95 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pr-4">
+        <section className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center px-4 sm:px-6 md:px-[5vw] pt-4 sm:pt-6 md:pt-24 pb-20 md:pb-12">
+          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-5 sm:p-6 md:p-0 md:pr-4">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h1 className="text-3xl sm:text-4xl lg:text-4xl xl:text-6xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5] leading-[1.06]">
+              <h1 className="text-3xl sm:text-4xl md:text-3xl lg:text-4xl xl:text-6xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5] leading-[1.06]">
                 The world&apos;s best education is on YouTube.{" "}
                 <span className="text-emerald-600 dark:text-emerald-400">
                   The worst distractions are too.
@@ -164,16 +164,16 @@ export default function HomeScrollExperience({
         {/* SECTION 2 — DISTRACTION-FREE FOCUS (25%) */}
         <section
           id="comparison"
-          className="min-h-[62svh] lg:min-h-[100svh] flex items-start lg:items-center lg:justify-end px-4 sm:px-6 lg:px-[5vw] pt-8 lg:pt-24 pb-16 lg:pb-14"
+          className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center md:justify-end px-4 sm:px-6 md:px-[5vw] pt-8 md:pt-24 pb-16 md:pb-14"
         >
-          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/95 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pl-4">
+          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-5 sm:p-6 md:p-0 md:pl-4">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5] leading-tight">
+              <h2 className="text-2xl sm:text-3xl md:text-2xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5] leading-tight">
                 Designed to finish courses, not feed algorithms.
               </h2>
               <p className="mt-3 text-sm text-neutral-600 dark:text-[#8B8F9A] leading-relaxed">
@@ -217,15 +217,15 @@ export default function HomeScrollExperience({
         </section>
 
         {/* SECTION 3 — EXPLODED ARCHITECTURE (50%) */}
-        <section className="min-h-[62svh] lg:min-h-[100svh] flex items-start lg:items-center px-4 sm:px-6 lg:px-[5vw] pt-8 lg:pt-24 pb-16 lg:pb-14">
-          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/95 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pr-6">
+        <section className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center px-4 sm:px-6 md:px-[5vw] pt-8 md:pt-24 pb-16 md:pb-14">
+          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-5 sm:p-6 md:p-0 md:pr-6">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5]">
+              <h2 className="text-2xl sm:text-3xl md:text-2xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5]">
                 Structured learning. Zero friction.
               </h2>
 
@@ -262,9 +262,9 @@ export default function HomeScrollExperience({
         {/* SECTION 4 — CURATED WORKFLOWS & USE CASES (75%) */}
         <section
           id="features"
-          className="min-h-[62svh] lg:min-h-[100svh] flex items-start lg:items-center lg:justify-end px-4 sm:px-6 lg:px-[5vw] pt-8 lg:pt-24 pb-16 lg:pb-14"
+          className="min-h-[62svh] md:min-h-[100svh] flex items-start md:items-center md:justify-end px-4 sm:px-6 md:px-[5vw] pt-8 md:pt-24 pb-16 md:pb-14"
         >
-          <div className="w-full max-w-xl lg:max-w-[44%] pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] lg:border-none bg-white/95 dark:bg-[#09090b]/95 lg:bg-transparent p-5 sm:p-6 lg:p-0 lg:pl-4 space-y-5">
+          <div className="w-full max-w-xl md:max-w-[46%] lg:max-w-[44%] mx-auto md:mx-0 pointer-events-auto rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] md:border-none bg-white dark:bg-[#09090b] md:bg-transparent p-5 sm:p-6 md:p-0 md:pl-4 space-y-5">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -273,7 +273,7 @@ export default function HomeScrollExperience({
               className="space-y-5"
             >
               <div>
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5]">
+                <h2 className="text-2xl sm:text-3xl md:text-2xl lg:text-4xl font-bold tracking-tight text-neutral-900 dark:text-[#F4F4F5]">
                   Built for serious self-directed learners.
                 </h2>
                 <p className="mt-2 text-sm text-neutral-600 dark:text-[#8B8F9A]">
@@ -300,7 +300,7 @@ export default function HomeScrollExperience({
         {/* SECTION 5 — FAQs & CLOSING CTA (100%) */}
         <section
           id="faqs"
-          className="px-4 sm:px-6 lg:px-[6vw] pt-10 lg:pt-[42svh] pb-20 lg:pb-10 pointer-events-auto bg-gradient-to-t from-slate-50 via-slate-50/95 dark:from-[#09090b] dark:via-[#09090b]/95 to-transparent"
+          className="px-4 sm:px-6 md:px-[6vw] pt-10 md:pt-[42svh] pb-20 md:pb-10 pointer-events-auto bg-gradient-to-t from-slate-50 via-slate-50/95 dark:from-[#09090b] dark:via-[#09090b]/95 to-transparent"
         >
           <div className="mx-auto max-w-3xl space-y-14">
             {/* Closing CTA */}

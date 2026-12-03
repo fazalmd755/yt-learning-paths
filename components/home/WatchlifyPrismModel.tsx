@@ -99,7 +99,7 @@ export default function WatchlifyPrismModel({
   const watchlifyWRef = useRef<THREE.Group>(null);
 
   const { size, viewport } = useThree();
-  const isCompact = typeof window !== "undefined" ? window.innerWidth < 1024 : size.width < 1024;
+  const isCompact = typeof window !== "undefined" ? window.innerWidth < 768 : size.width < 768;
   const initialSideX = isCompact ? 0 : viewport.width * 0.27;
   const initialScale = isCompact
     ? Math.min(0.95, (viewport.width * 0.56) / 1.9, (viewport.height * 0.68) / 1.3)
@@ -221,8 +221,8 @@ export default function WatchlifyPrismModel({
     // Morph progress: 0 = Pure YouTube Red logo, 1 = Transparent Watchlify W + Play logo
     const targetMorph = smoothstep(0.06, 0.34, progress);
 
-    // Dynamic viewport-aware bounds (matches CSS lg: 1024px breakpoint via window.innerWidth)
-    const compact = typeof window !== "undefined" ? window.innerWidth < 1024 : state.size.width < 1024;
+    // Dynamic viewport-aware bounds (matches CSS md: 768px breakpoint via window.innerWidth)
+    const compact = typeof window !== "undefined" ? window.innerWidth < 768 : state.size.width < 768;
     const vw = state.viewport.width;
     const vh = state.viewport.height;
     const sideX = compact ? 0 : vw * 0.27;

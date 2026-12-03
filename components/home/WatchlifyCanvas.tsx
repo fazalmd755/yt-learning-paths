@@ -67,7 +67,7 @@ export default function WatchlifyCanvas({
 
   return (
     <div
-      className="sticky top-[56px] lg:top-0 z-[1] h-[32svh] lg:h-auto lg:fixed lg:inset-0 bg-transparent pointer-events-none"
+      className="sticky top-[56px] md:top-0 z-[1] h-[28svh] md:h-auto md:fixed md:inset-0 bg-transparent pointer-events-none"
       aria-hidden="true"
     >
       <Canvas
