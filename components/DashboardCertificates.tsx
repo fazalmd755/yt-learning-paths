@@ -1,12 +1,10 @@
 "use client";
 
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CourseSummary } from "@/lib/data";
 import { CertificateModal } from "@/components/CourseCertificate";
 import HexagonalCertBadge, { BadgeTheme } from "@/components/HexagonalCertBadge";
 import CertificateUnlockNotification from "@/components/CertificateUnlockNotification";
-
-const LazyCertificateMedal3D = lazy(() => import("@/components/cert/CertificateMedal3D"));
 
 interface Props {
   courses: CourseSummary[];
@@ -132,35 +130,24 @@ export default function DashboardCertificates({ courses, userName = "Learner" }:
               title={`Click to view & download certificate for "${featuredEarned.title}"`}
             >
               <div className="shrink-0 flex items-center justify-center">
-                <Suspense
-                  fallback={
-                    <HexagonalCertBadge
-                      status="completed"
-                      percent={100}
-                      theme={getCourseBadgeTheme(featuredEarned.id, 0)}
-                      size="lg"
-                    />
-                  }
-                >
-                  <LazyCertificateMedal3D
-                    isCompleted={true}
-                    percent={100}
-                    theme={getCourseBadgeTheme(featuredEarned.id, 0)}
-                    size={84}
-                  />
-                </Suspense>
+                <HexagonalCertBadge
+                  status="completed"
+                  percent={100}
+                  theme={getCourseBadgeTheme(featuredEarned.id, 0)}
+                  size="lg"
+                />
               </div>
               <div className="leetcode-featured-info min-w-0 flex-1 pl-1">
                 <span
-                  className="leetcode-featured-name group-hover:text-amber-300 transition-colors"
+                  className="leetcode-featured-name group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors"
                   title={featuredEarned.title}
                 >
                   {featuredEarned.title}
                 </span>
-                <span className="leetcode-featured-caption text-emerald-400 font-semibold flex items-center gap-1">
+                <span className="leetcode-featured-caption text-teal-600 dark:text-cyan-400 font-semibold flex items-center gap-1">
                   <span>✓</span> Verified Certificate • 100%
                 </span>
-                <span className="text-[10px] text-slate-400 group-hover:text-blue-400 transition-colors mt-0.5">
+                <span className="text-[10px] text-slate-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400 transition-colors mt-0.5">
                   Click to view & download ↗
                 </span>
               </div>

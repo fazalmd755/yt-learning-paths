@@ -38,35 +38,35 @@ export default function HexagonalCertBadge({
   const isLocked = status === "locked" || percent <= 0;
   const isInProgress = !isCompleted && !isLocked;
 
-  // Theme color maps for the inner glowing core
+  // Theme color maps for the inner glowing core (Watchlify-harmonized palette)
   const themeGradients = {
     blue: {
-      light: "#60a5fa",
-      main: "#2563eb",
-      dark: "#1d4ed8",
-      deep: "#0f172a",
-      glow: "rgba(37, 99, 235, 0.45)",
+      light: "#67e8f9",
+      main: "#06b6d4",
+      dark: "#0e7490",
+      deep: "#083344",
+      glow: "rgba(6, 182, 212, 0.35)",
     },
     green: {
-      light: "#a3e635",
-      main: "#65a30d",
-      dark: "#4d7c0f",
-      deep: "#142805",
-      glow: "rgba(101, 163, 13, 0.45)",
+      light: "#5eead4",
+      main: "#10b981",
+      dark: "#0f766e",
+      deep: "#042f2e",
+      glow: "rgba(16, 185, 129, 0.35)",
     },
     gold: {
-      light: "#fde047",
-      main: "#d97706",
-      dark: "#b45309",
-      deep: "#291503",
-      glow: "rgba(217, 119, 6, 0.45)",
+      light: "#7dd3fc",
+      main: "#0ea5e9",
+      dark: "#0369a1",
+      deep: "#0c4a6e",
+      glow: "rgba(14, 165, 233, 0.35)",
     },
     purple: {
-      light: "#c084fc",
-      main: "#7e22ce",
-      dark: "#6b21a8",
-      deep: "#1e0b36",
-      glow: "rgba(126, 34, 206, 0.45)",
+      light: "#67e8f9",
+      main: "#14b8a6",
+      dark: "#0d9488",
+      deep: "#134e4a",
+      glow: "rgba(20, 184, 166, 0.35)",
     },
   };
 
@@ -89,8 +89,8 @@ export default function HexagonalCertBadge({
         width: dimensions.width,
         height: dimensions.height,
         filter: isCompleted
-          ? `drop-shadow(0 6px 14px ${activeTheme.glow}) drop-shadow(0 2px 4px rgba(0,0,0,0.5))`
-          : "drop-shadow(0 4px 10px rgba(0,0,0,0.45))",
+          ? `drop-shadow(0 4px 12px ${activeTheme.glow})`
+          : "drop-shadow(0 2px 6px rgba(15, 23, 42, 0.16))",
       }}
     >
       <svg
@@ -135,12 +135,12 @@ export default function HexagonalCertBadge({
             <stop offset="100%" stopColor={activeTheme.deep} />
           </radialGradient>
 
-          {/* In-Progress Amber/Orange Glow */}
+          {/* In-Progress Watchlify Teal/Cyan Glow */}
           <radialGradient id={`progressGlow_${uid}`} cx="50%" cy="54%" r="65%">
-            <stop offset="0%" stopColor="#fbbf24" />
-            <stop offset="45%" stopColor="#d97706" />
-            <stop offset="85%" stopColor="#78350f" />
-            <stop offset="100%" stopColor="#1f1305" />
+            <stop offset="0%" stopColor="#22d3ee" />
+            <stop offset="45%" stopColor="#0891b2" />
+            <stop offset="85%" stopColor="#164e63" />
+            <stop offset="100%" stopColor="#0f172a" />
           </radialGradient>
 
           {/* Clip path to bound inside the hexagon */}
@@ -149,10 +149,10 @@ export default function HexagonalCertBadge({
           </clipPath>
         </defs>
 
-        {/* 1. Base dark background plate */}
+        {/* 1. Base background plate */}
         <path
           d={hexPath}
-          fill={isCompleted ? "#181a1f" : "#131518"}
+          fill={isCompleted ? "#0c2229" : isInProgress ? "#16242c" : "#28323e"}
         />
 
         {/* 2. Interior Artwork based on status */}
@@ -256,7 +256,7 @@ export default function HexagonalCertBadge({
                 cy="56"
                 r="21"
                 fill="none"
-                stroke="#f59e0b"
+                stroke="#22d3ee"
                 strokeWidth="3.2"
                 strokeDasharray="131.95"
                 strokeDashoffset={131.95 - (131.95 * Math.min(100, Math.max(0, percent))) / 100}
@@ -281,7 +281,7 @@ export default function HexagonalCertBadge({
               />
 
               {/* Small Lock or Progress Indicator below cap */}
-              <circle cx="50" cy="72" r="3" fill="#f59e0b" />
+              <circle cx="50" cy="72" r="3" fill="#22d3ee" />
             </>
           )}
 
