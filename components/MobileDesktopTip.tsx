@@ -37,7 +37,7 @@ export default function MobileDesktopTip() {
     <div
       role="status"
       aria-live="polite"
-      className="md:hidden fixed bottom-[76px] left-3 right-3 z-40 mx-auto max-w-md rounded-2xl border border-neutral-200 dark:border-white/15 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-3.5 shadow-xl"
+      className="md:hidden fixed bottom-[84px] left-3 right-3 z-40 mx-auto max-w-md rounded-2xl border border-neutral-200 dark:border-white/15 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-3.5 shadow-xl"
     >
       <div className="flex items-start gap-3">
         <div
