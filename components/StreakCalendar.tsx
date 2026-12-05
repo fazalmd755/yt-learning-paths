@@ -275,7 +275,7 @@ export default function StreakCalendar({
           </div>
           <div className="leetcode-tooltip-detail">
             {hovered.seconds > 0 ? (
-              <span className="text-emerald-400 font-semibold">
+              <span className="text-sky-400 font-semibold">
                 {formatDuration(hovered.seconds)} studied
               </span>
             ) : (
