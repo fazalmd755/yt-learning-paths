@@ -56,9 +56,9 @@ export default function WatchWorkspace({
   const [showDescription, setShowDescription] = useState(false);
 
   return (
-    <main className="watch-page !pt-2 !pb-20">
-      {/* Sub-header Controls Row (SyncStudy Style) */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <main className="watch-page !pt-1 !pb-10 lg:!pb-3 lg:h-[calc(100dvh-90px)] lg:overflow-hidden flex flex-col">
+      {/* Sub-header Controls Row (Pinned at top) */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3 shrink-0 border-b border-neutral-200/70 dark:border-white/10 pb-2.5">
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -115,16 +115,16 @@ export default function WatchWorkspace({
         </div>
       </div>
 
-      {/* Main 2-Column Workspace */}
+      {/* Main 2-Column Workspace (Locked Split-Scroll on Desktop) */}
       <div
-        className={`grid gap-5 items-start ${
+        className={`flex-1 min-h-0 grid gap-5 lg:h-full lg:overflow-hidden ${
           focusView
-            ? "grid-cols-1 max-w-5xl mx-auto"
+            ? "grid-cols-1 max-w-5xl w-full mx-auto"
             : "grid-cols-1 lg:grid-cols-[minmax(0,1.72fr)_minmax(340px,1fr)]"
         }`}
       >
         {/* Left Column: Player + Video Details + Pagination */}
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 flex flex-col lg:h-full lg:overflow-y-auto lg:pr-2 space-y-3 pb-4">
           <div className="watch-player !rounded-[20px] !p-2.5 sm:!p-3">
             <Player
               key={video.id}
@@ -236,7 +236,7 @@ export default function WatchWorkspace({
 
         {/* Right Column: SyncStudy Tabbed Study Panel */}
         {!focusView && (
-          <div className="lg:sticky lg:top-20">
+          <div className="min-h-[500px] h-[600px] lg:h-full lg:min-h-0 flex flex-col">
             <WatchStudyPanel
               userId={userId}
               courseId={courseId}

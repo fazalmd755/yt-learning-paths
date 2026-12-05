@@ -87,10 +87,10 @@ export default function WatchStudyPanel({
   const baseHref = watchBaseHref ?? `/watch/${courseId}`;
 
   return (
-    <aside className="watch-study-panel relative flex flex-col overflow-hidden">
+    <aside className="watch-study-panel relative flex flex-col h-full overflow-hidden">
       {/* Top Tab Bar (SyncStudy 4-Column Segmented Style) */}
       <div
-        className="flex items-center justify-between gap-2 border-b border-neutral-200/80 dark:border-white/10 bg-neutral-50/80 dark:bg-[#111714]/80 p-2.5"
+        className="flex items-center justify-between gap-2 border-b border-neutral-200/80 dark:border-white/10 bg-neutral-50/80 dark:bg-[#111714]/80 p-2.5 shrink-0"
         role="tablist"
         aria-label="Course study panel"
       >
@@ -201,11 +201,11 @@ export default function WatchStudyPanel({
       </div>
 
       {/* Tab Content */}
-      <div className="flex-1 overflow-y-auto max-h-[620px]">
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {activeTab === "content" && hasLessons && (
-          <div className="flex flex-col">
+          <div className="flex flex-col h-full min-h-0">
             {/* Course Content Header & Progress */}
-            <div className="border-b border-neutral-200/70 dark:border-white/10 px-4 py-3.5">
+            <div className="border-b border-neutral-200/70 dark:border-white/10 px-4 py-3.5 shrink-0">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <h2 className="text-sm font-bold text-neutral-900 dark:text-zinc-100">
@@ -252,7 +252,7 @@ export default function WatchStudyPanel({
             </div>
 
             {/* Scrollable Lesson List */}
-            <div className="divide-y divide-neutral-100 dark:divide-white/5 p-2 space-y-1">
+            <div className="flex-1 overflow-y-auto divide-y divide-neutral-100 dark:divide-white/5 p-2 pb-20 space-y-1">
               {displayedLessons.map((lesson) => {
                 const isActive = lesson.id === videoId;
                 const isDone = lesson.status === "completed";
@@ -350,14 +350,16 @@ export default function WatchStudyPanel({
         )}
 
         {activeTab === "notes" && (
-          <VideoNotes
-            userId={userId}
-            courseId={courseId}
-            videoId={videoId}
-            durationSeconds={durationSeconds}
-            notes={notes}
-            watchBaseHref={watchBaseHref}
-          />
+          <div className="flex-1 overflow-y-auto pb-20">
+            <VideoNotes
+              userId={userId}
+              courseId={courseId}
+              videoId={videoId}
+              durationSeconds={durationSeconds}
+              notes={notes}
+              watchBaseHref={watchBaseHref}
+            />
+          </div>
         )}
 
         {(activeTab === "ai" || activeTab === "quiz") && (

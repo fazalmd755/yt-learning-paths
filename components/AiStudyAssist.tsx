@@ -415,7 +415,7 @@ export default function AiStudyAssist({
   const correctCount = mcqs.filter((q) => selectedAnswers[q.id] === q.correct).length;
 
   return (
-    <div className="flex flex-col h-full min-h-[500px] bg-white dark:bg-[#141b18]">
+    <div className="flex flex-col flex-1 min-h-0 h-full bg-white dark:bg-[#141b18]">
       {/* SyncStudy-Style Panel Sub-Header */}
       <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-neutral-200/70 dark:border-white/10 bg-white/80 dark:bg-[#141b18]/80 backdrop-blur-xl">
         <div className="flex items-center gap-2.5 min-w-0">
