@@ -10,6 +10,7 @@ interface Props {
   description: string;
   userId?: string;
   onNoteAdded?: () => void;
+  initialTab?: "summary" | "quiz" | "ask";
 }
 
 interface MCQ {
@@ -145,8 +146,13 @@ export default function AiStudyAssist({
   description,
   userId,
   onNoteAdded,
+  initialTab = "summary",
 }: Props) {
-  const [activeTab, setActiveTab] = useState<"summary" | "quiz" | "ask">("summary");
+  const [activeTab, setActiveTab] = useState<"summary" | "quiz" | "ask">(initialTab);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
   const [loading, setLoading] = useState(false);
   const [hasGenerated, setHasGenerated] = useState(false);
 

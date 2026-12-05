@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import Player from "@/components/Player";
-import PomodoroTimer from "@/components/PomodoroTimer";
-import WatchStudyPanel from "@/components/WatchStudyPanel";
+import WatchWorkspace from "@/components/WatchWorkspace";
+import type { WatchLessonItem } from "@/components/WatchStudyPanel";
 import { createClient } from "@/lib/supabase/server";
 import { fetchVideoDescription } from "@/lib/youtube";
 
@@ -33,7 +31,7 @@ export default async function WatchPage({
     .maybeSingle();
   if (!course) notFound();
 
-  const [{ data: currentLink }, { count: lessonCount }] = await Promise.all([
+  const [{ data: currentLink }, { data: allLinks }] = await Promise.all([
     supabase
       .from("playlist_videos")
       .select("position, video:videos(id, youtube_video_id, title, duration_seconds, embeddable)")
@@ -42,8 +40,12 @@ export default async function WatchPage({
       .maybeSingle(),
     supabase
       .from("playlist_videos")
-      .select("video_id", { count: "exact", head: true })
-      .eq("playlist_id", course.playlist_id),
+      .select(
+        "position, video_id, video:videos(id, youtube_video_id, title, thumbnail_url, duration_seconds)"
+      )
+      .eq("playlist_id", course.playlist_id)
+      .order("position", { ascending: true })
+      .limit(1000),
   ]);
   if (!currentLink) notFound();
 
@@ -51,10 +53,13 @@ export default async function WatchPage({
   const video = one<any>((currentLink as any).video);
   if (!video) notFound();
 
+  const allVideoIds = [...new Set((allLinks ?? []).map((l: any) => l.video_id))];
+
   const [
     { data: previousLink },
     { data: nextLink },
     { data: progress },
+    { data: allProgress },
     { data: notes, error: notesError },
     description,
   ] = await Promise.all([
@@ -80,6 +85,14 @@ export default async function WatchPage({
       .eq("user_id", user.id)
       .eq("video_id", videoId)
       .maybeSingle(),
+    allVideoIds.length > 0
+      ? supabase
+          .from("video_progress")
+          .select("video_id, status, last_position")
+          .eq("user_id", user.id)
+          .in("video_id", allVideoIds)
+          .limit(1000)
+      : Promise.resolve({ data: [] as any[] }),
     supabase
       .from("video_notes")
       .select("id, timestamp_seconds, content, created_at")
@@ -89,6 +102,32 @@ export default async function WatchPage({
     fetchVideoDescription(video.youtube_video_id),
   ]);
   if (notesError) throw new Error(`Could not load lesson notes: ${notesError.message}`);
+
+  const progressMap = new Map<string, { status: string; last_position: number }>();
+  for (const p of allProgress ?? []) {
+    progressMap.set(p.video_id, {
+      status: p.status ?? "not_started",
+      last_position: p.last_position ?? 0,
+    });
+  }
+
+  const lessons: WatchLessonItem[] = ((allLinks ?? []) as any[])
+    .map((l) => {
+      const v = one<any>(l.video);
+      if (!v) return null;
+      const p = progressMap.get(v.id);
+      return {
+        id: v.id,
+        youtube_video_id: v.youtube_video_id,
+        title: v.title,
+        thumbnail_url: v.thumbnail_url,
+        duration_seconds: v.duration_seconds ?? 0,
+        status: p?.status ?? "not_started",
+        last_position: p?.last_position ?? 0,
+        position: l.position,
+      };
+    })
+    .filter(Boolean) as WatchLessonItem[];
 
   const prev = one<any>(previousLink?.video);
   const next = one<any>(nextLink?.video);
@@ -105,82 +144,27 @@ export default async function WatchPage({
   const playlistData = one<any>(course?.playlist);
 
   return (
-    <main className="watch-page">
-      {/* Compact Study Header */}
-      <div className="watch-top-compact">
-        <div className="watch-top-left">
-          <Link href={`/courses/${courseId}`} className="watch-back-link">
-            <span aria-hidden="true">←</span> {playlistData?.title || "Course"}
-          </Link>
-          <span className="watch-top-sep">•</span>
-          <span className="watch-lesson-pill">
-            Lesson {String(index + 1).padStart(2, "0")} / {String(lessonCount ?? 0).padStart(2, "0")}
-          </span>
-          <h1 className="watch-compact-title" title={video.title}>
-            {video.title}
-          </h1>
-        </div>
-        <div className="watch-top-right">
-          <PomodoroTimer />
-        </div>
-      </div>
-
-      {/* Grid: Video Player on Left, Tabbed Study Desk on Right */}
-      <div className="watch-content-grid">
-        <div className="watch-player">
-          <Player
-            key={video.id}
-            userId={user.id}
-            courseId={courseId}
-            videoId={video.id}
-            youtubeId={video.youtube_video_id}
-            durationSeconds={video.duration_seconds ?? 0}
-            startAt={startAt ?? 0}
-            embeddable={video.embeddable !== false}
-            initialStatus={progress?.status ?? "not_started"}
-            nextHref={next ? `/watch/${courseId}/${next.id}` : null}
-            videoTitle={video.title}
-            courseTitle={playlistData?.title ?? "Course"}
-          />
-        </div>
-
-        <WatchStudyPanel
-          userId={user.id}
-          courseId={courseId}
-          videoId={video.id}
-          videoTitle={video.title}
-          durationSeconds={video.duration_seconds ?? 0}
-          description={description}
-          notes={notes ?? []}
-          channelTitle={playlistData?.channel_title}
-        />
-      </div>
-
-      {/* Bottom Pagination */}
-      <div className="watch-pagination">
-        {prev ? (
-          <Link href={`/watch/${courseId}/${prev.id}`} className="watch-prev">
-            <span aria-hidden="true">←</span>
-            <span>
-              <small>PREVIOUS</small> {prev.title}
-            </span>
-          </Link>
-        ) : (
-          <span className="watch-prev-placeholder" />
-        )}
-        {next ? (
-          <Link href={`/watch/${courseId}/${next.id}`} className="watch-next">
-            <span>
-              <small>NEXT</small> {next.title}
-            </span>
-            <span aria-hidden="true">→</span>
-          </Link>
-        ) : (
-          <Link href={`/courses/${courseId}`} className="watch-next watch-course-finish">
-            Course complete <span aria-hidden="true">✓</span>
-          </Link>
-        )}
-      </div>
-    </main>
+    <WatchWorkspace
+      userId={user.id}
+      courseId={courseId}
+      courseTitle={playlistData?.title ?? "Course"}
+      channelTitle={playlistData?.channel_title}
+      video={{
+        id: video.id,
+        youtube_video_id: video.youtube_video_id,
+        title: video.title,
+        duration_seconds: video.duration_seconds ?? 0,
+        embeddable: video.embeddable !== false,
+      }}
+      lessonIndex={index}
+      totalLessons={lessons.length}
+      startAt={startAt ?? 0}
+      initialStatus={progress?.status ?? "not_started"}
+      description={description}
+      notes={notes ?? []}
+      lessons={lessons}
+      prevVideo={prev ? { id: prev.id, title: prev.title } : null}
+      nextVideo={next ? { id: next.id, title: next.title } : null}
+    />
   );
 }

@@ -11,7 +11,11 @@ const MODE_TIMES: Record<TimerMode, number> = {
   longBreak: 15 * 60,
 };
 
-export default function PomodoroTimer() {
+interface PomodoroTimerProps {
+  variant?: "inline" | "floating";
+}
+
+export default function PomodoroTimer({ variant = "inline" }: PomodoroTimerProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<TimerMode>("work");
   const [timeLeft, setTimeLeft] = useState(MODE_TIMES.work);
@@ -78,22 +82,68 @@ export default function PomodoroTimer() {
   const seconds = timeLeft % 60;
   const timeFormatted = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
+  const isFloating = variant === "floating";
+
   return (
-    <div className="pomodoro-widget">
+    <div
+      className={
+        isFloating
+          ? "fixed bottom-5 right-5 z-40"
+          : "pomodoro-widget"
+      }
+    >
       {!isOpen ? (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          className="pomodoro-toggle-btn"
-          title="Open Focus Timer"
-          aria-label="Open Focus Timer"
-        >
-          <span className="pomodoro-icon">⏱</span>
-          <span className="pomodoro-time-preview">{timeFormatted}</span>
-          {isRunning && <span className="pomodoro-live-dot" />}
-        </button>
+        isFloating ? (
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="group flex items-center gap-3 rounded-full border border-neutral-200/90 dark:border-white/10 bg-white/95 dark:bg-[#141b18]/95 px-3.5 py-2 shadow-lg backdrop-blur-md transition-all hover:scale-[1.02] hover:border-emerald-500/40"
+            title="Open Pomodoro Timer"
+            aria-label="Open Pomodoro Timer"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-500 relative">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="13" r="8" />
+                <path d="M12 9v4l2 2" />
+                <path d="M5 3 2 6" />
+                <path d="m22 6-3-3" />
+                <path d="M12 2v3" />
+              </svg>
+              {isRunning && (
+                <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-[#141b18] animate-pulse" />
+              )}
+            </span>
+            <span className="flex flex-col items-start leading-none">
+              <span className="text-[9px] font-bold tracking-[0.08em] text-neutral-400 dark:text-zinc-500 uppercase">
+                POMODORO
+              </span>
+              <span className="mt-0.5 font-mono text-sm font-extrabold tabular-nums text-neutral-900 dark:text-zinc-100">
+                {timeFormatted}
+              </span>
+            </span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-100 dark:bg-white/10 text-neutral-500 dark:text-zinc-400 group-hover:bg-emerald-50 dark:group-hover:bg-emerald-500/15 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors text-xs">
+              ↗
+            </span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            className="pomodoro-toggle-btn"
+            title="Open Focus Timer"
+            aria-label="Open Focus Timer"
+          >
+            <span className="pomodoro-icon">⏱</span>
+            <span className="pomodoro-time-preview">{timeFormatted}</span>
+            {isRunning && <span className="pomodoro-live-dot" />}
+          </button>
+        )
       ) : (
-        <div className="pomodoro-card">
+        <div
+          className={`pomodoro-card ${
+            isFloating ? "!top-auto !bottom-[calc(100%+10px)] !right-0" : ""
+          }`}
+        >
           <div className="pomodoro-card-header">
             <div className="flex items-center gap-2">
               <span className="pomodoro-card-icon">⏱</span>
