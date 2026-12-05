@@ -88,23 +88,27 @@ export default function WatchStudyPanel({
 
   return (
     <aside className="watch-study-panel relative flex flex-col overflow-hidden">
-      {/* Top Tab Bar (SyncStudy Style) */}
+      {/* Top Tab Bar (SyncStudy 4-Column Segmented Style) */}
       <div
-        className="flex items-center justify-between gap-1.5 border-b border-neutral-200/80 dark:border-white/10 bg-neutral-50/80 dark:bg-[#18221e]/70 px-3 py-2.5"
+        className="flex items-center justify-between gap-2 border-b border-neutral-200/80 dark:border-white/10 bg-neutral-50/80 dark:bg-[#111714]/80 p-2.5"
         role="tablist"
         aria-label="Course study panel"
       >
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <div
+          className={`grid ${
+            hasLessons ? "grid-cols-4" : "grid-cols-3"
+          } gap-1 bg-neutral-100/90 dark:bg-[#0d1210] border border-neutral-200/80 dark:border-white/10 rounded-xl p-1 flex-1`}
+        >
           {hasLessons && (
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === "content"}
               onClick={() => setActiveTab("content")}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === "content"
-                  ? "bg-white dark:bg-zinc-800 text-neutral-900 dark:text-white shadow-xs border border-neutral-200/80 dark:border-white/10"
-                  : "text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-zinc-200 hover:bg-neutral-200/50 dark:hover:bg-white/5"
+                  ? "bg-white dark:bg-[#1d2622] text-neutral-900 dark:text-white shadow-xs border border-neutral-200/70 dark:border-white/10"
+                  : "text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-zinc-200 hover:bg-white/50 dark:hover:bg-white/5"
               }`}
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -124,10 +128,10 @@ export default function WatchStudyPanel({
             role="tab"
             aria-selected={activeTab === "notes"}
             onClick={() => setActiveTab("notes")}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
               activeTab === "notes"
-                ? "bg-white dark:bg-zinc-800 text-neutral-900 dark:text-white shadow-xs border border-neutral-200/80 dark:border-white/10"
-                : "text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-zinc-200 hover:bg-neutral-200/50 dark:hover:bg-white/5"
+                ? "bg-white dark:bg-[#1d2622] text-neutral-900 dark:text-white shadow-xs border border-neutral-200/70 dark:border-white/10"
+                : "text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-zinc-200 hover:bg-white/50 dark:hover:bg-white/5"
             }`}
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -149,10 +153,10 @@ export default function WatchStudyPanel({
             role="tab"
             aria-selected={activeTab === "ai"}
             onClick={() => setActiveTab("ai")}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer border ${
               activeTab === "ai"
-                ? "bg-emerald-500 text-white shadow-xs border border-emerald-500"
-                : "bg-emerald-50/90 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-500/20 hover:bg-emerald-100 dark:hover:bg-emerald-500/20"
+                ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/45 shadow-[0_0_12px_rgba(16,185,129,0.16)]"
+                : "text-emerald-600/90 dark:text-emerald-400/90 bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-500/25 shadow-[0_0_10px_rgba(16,185,129,0.1)]"
             }`}
           >
             <SparklesIcon size={12} />
@@ -164,10 +168,10 @@ export default function WatchStudyPanel({
             role="tab"
             aria-selected={activeTab === "quiz"}
             onClick={() => setActiveTab("quiz")}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer border ${
               activeTab === "quiz"
-                ? "bg-violet-600 text-white shadow-xs border border-violet-600"
-                : "bg-violet-50/90 dark:bg-violet-500/10 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-500/20 hover:bg-violet-100 dark:hover:bg-violet-500/20"
+                ? "bg-purple-500/20 text-purple-600 dark:text-purple-400 border-purple-500/45 shadow-[0_0_12px_rgba(168,85,247,0.16)]"
+                : "text-purple-600/90 dark:text-purple-400/90 bg-purple-500/10 hover:bg-purple-500/20 border-purple-500/25"
             }`}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -185,7 +189,7 @@ export default function WatchStudyPanel({
             onClick={onCollapseSidebar}
             title="Hide sidebar (Focus View)"
             aria-label="Hide sidebar"
-            className="hidden lg:inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-zinc-900 text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
+            className="hidden lg:inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200/80 dark:border-white/10 bg-white dark:bg-[#1d2622] text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -357,13 +361,13 @@ export default function WatchStudyPanel({
         )}
 
         {(activeTab === "ai" || activeTab === "quiz") && (
-          <div className="watch-tab-ai-wrap">
+          <div className="flex-1 flex flex-col min-h-0">
             <AiStudyAssist
               videoId={videoId}
               videoTitle={videoTitle}
               description={description}
               userId={userId}
-              initialTab={activeTab === "quiz" ? "quiz" : "summary"}
+              initialTab={activeTab === "quiz" ? "quiz" : "ask"}
             />
           </div>
         )}

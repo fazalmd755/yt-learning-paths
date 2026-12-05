@@ -415,70 +415,86 @@ export default function AiStudyAssist({
   const correctCount = mcqs.filter((q) => selectedAnswers[q.id] === q.correct).length;
 
   return (
-    <div className="ai-tutor-container space-y-4 pt-1">
-      {/* Top Segmented Navigation & Action Bar */}
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-neutral-200/80 dark:border-white/[0.08]">
-        {/* Sleek Segmented Control */}
-        <div className="flex items-center rounded-lg bg-neutral-100 dark:bg-zinc-800/80 p-0.5 text-xs font-medium">
-          <button
-            type="button"
-            onClick={() => setActiveTab("summary")}
-            className={`px-3 py-1.5 rounded-md transition-all ${
-              activeTab === "summary"
-                ? "bg-white dark:bg-zinc-900 text-neutral-900 dark:text-zinc-100 shadow-xs font-semibold"
-                : "text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-zinc-200"
-            }`}
-          >
-            Summary
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("quiz")}
-            className={`px-3 py-1.5 rounded-md transition-all ${
-              activeTab === "quiz"
-                ? "bg-white dark:bg-zinc-900 text-neutral-900 dark:text-zinc-100 shadow-xs font-semibold"
-                : "text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-zinc-200"
-            }`}
-          >
-            Quiz ({mcqs.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("ask")}
-            className={`px-3 py-1.5 rounded-md transition-all ${
-              activeTab === "ask"
-                ? "bg-white dark:bg-zinc-900 text-neutral-900 dark:text-zinc-100 shadow-xs font-semibold"
-                : "text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-zinc-200"
-            }`}
-          >
-            Ask Doubt
-          </button>
+    <div className="flex flex-col h-full min-h-[500px] bg-white dark:bg-[#141b18]">
+      {/* SyncStudy-Style Panel Sub-Header */}
+      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-neutral-200/70 dark:border-white/10 bg-white/80 dark:bg-[#141b18]/80 backdrop-blur-xl">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-6 h-6 rounded-md bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shrink-0">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-600 dark:text-emerald-400">
+              <path d="M12 8V4H8" />
+              <rect width="16" height="12" x="4" y="8" rx="2" />
+              <path d="M2 14h2" />
+              <path d="M20 14h2" />
+              <path d="M15 13v2" />
+              <path d="M9 13v2" />
+            </svg>
+          </div>
+          <span className="text-sm font-semibold text-neutral-900 dark:text-zinc-100 tracking-tight truncate">
+            Study Assistant
+          </span>
         </div>
 
-        {/* Status / Quick Action */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           {saveSuccessMessage && (
-            <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium animate-fade-in flex items-center gap-1">
+            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
               <CheckIcon size={12} />
               {saveSuccessMessage}
             </span>
           )}
-          <button
-            type="button"
-            onClick={handleGenerate}
-            disabled={loading}
-            className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/[0.05] hover:bg-neutral-200 dark:hover:bg-white/[0.1] px-2.5 py-1 text-xs font-medium text-neutral-800 dark:text-zinc-200 transition disabled:opacity-50"
-            title={hasGenerated ? "Regenerate based on current timestamp" : "Generate with AI"}
-          >
-            <SparklesIcon size={12} className={loading ? "animate-spin text-emerald-500" : "text-emerald-500"} />
-            <span>{loading ? "Analyzing..." : hasGenerated ? "Regenerate" : "Generate"}</span>
-          </button>
+          <div className="flex items-center rounded-lg bg-neutral-100 dark:bg-white/[0.06] p-0.5 text-[11px] font-semibold border border-neutral-200/60 dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => setActiveTab("ask")}
+              className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                activeTab === "ask"
+                  ? "bg-white dark:bg-[#1e2823] text-neutral-900 dark:text-white shadow-2xs"
+                  : "text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-zinc-200"
+              }`}
+            >
+              Chat
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("summary")}
+              className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                activeTab === "summary"
+                  ? "bg-white dark:bg-[#1e2823] text-neutral-900 dark:text-white shadow-2xs"
+                  : "text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-zinc-200"
+              }`}
+            >
+              Summary
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("quiz")}
+              className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
+                activeTab === "quiz"
+                  ? "bg-white dark:bg-[#1e2823] text-neutral-900 dark:text-white shadow-2xs"
+                  : "text-neutral-500 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-zinc-200"
+              }`}
+            >
+              Quiz
+            </button>
+          </div>
+
+          {activeTab !== "ask" && (
+            <button
+              type="button"
+              onClick={handleGenerate}
+              disabled={loading}
+              className="flex items-center gap-1 rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/[0.06] hover:bg-neutral-200 dark:hover:bg-white/[0.12] px-2.5 py-1 text-[11px] font-semibold text-neutral-800 dark:text-zinc-200 transition disabled:opacity-50 cursor-pointer"
+              title={hasGenerated ? "Regenerate based on current timestamp" : "Generate with AI"}
+            >
+              <SparklesIcon size={11} className={loading ? "animate-spin text-emerald-500" : "text-emerald-500"} />
+              <span>{loading ? "..." : hasGenerated ? "Regen" : "Generate"}</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Tab 1: Key Takeaways */}
       {activeTab === "summary" && (
-        <div className="space-y-4 pt-1">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
           <div className="space-y-3">
             {summaryBullets.map((bullet, idx) => (
               <div key={idx} className="flex items-start gap-2.5 text-xs leading-relaxed text-neutral-700 dark:text-zinc-300">
@@ -488,7 +504,7 @@ export default function AiStudyAssist({
             ))}
           </div>
 
-          <div className="pt-3 flex items-center justify-between border-t border-neutral-100 dark:border-white/5">
+          <div className="pt-3 flex items-center justify-between border-t border-neutral-100 dark:border-white/10">
             <span className="text-[11px] text-neutral-400 dark:text-zinc-500">
               {hasGenerated ? "Synthesized from video" : "Standard lecture overview"}
             </span>
@@ -496,7 +512,7 @@ export default function AiStudyAssist({
               type="button"
               onClick={() => handleSaveToNotes("summary")}
               disabled={savingNote}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-neutral-600 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-zinc-800 rounded-lg transition"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-neutral-600 dark:text-zinc-300 hover:bg-neutral-100 dark:hover:bg-white/5 rounded-lg transition cursor-pointer"
             >
               <CheckCircleIcon size={13} className="text-emerald-500" />
               <span>{savingNote ? "Saving..." : "Save to Notes"}</span>
@@ -507,7 +523,7 @@ export default function AiStudyAssist({
 
       {/* Tab 2: Practice Quiz */}
       {activeTab === "quiz" && (
-        <div className="space-y-4 pt-1">
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {showResults && (
             <div className="flex items-center justify-between rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-zinc-800/40 px-3.5 py-2.5 text-xs">
               <span className="font-semibold text-neutral-900 dark:text-zinc-100">
@@ -624,99 +640,131 @@ export default function AiStudyAssist({
         </div>
       )}
 
-      {/* Tab 3: Ask AI Tutor (Doubt Solver) */}
+      {/* Tab 3: Ask AI Tutor (SyncStudy Study Assistant) */}
       {activeTab === "ask" && (
-        <div className="space-y-3 pt-1">
-          {/* Quick suggestions */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {[
-              "Explain simply",
-              "Code example",
-              "Common mistakes",
-              "Interview prep",
-              "Explain in Hinglish",
-            ].map((chip) => (
-              <button
-                key={chip}
-                type="button"
-                onClick={() => {
-                  setUserQuestion(chip);
-                  handleAskDoubt(chip);
-                }}
-                disabled={askingAi}
-                className="rounded-md border border-neutral-200/80 dark:border-white/[0.08] px-2.5 py-1 text-[11px] font-medium text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-zinc-200 hover:bg-neutral-100 dark:hover:bg-white/[0.04] transition disabled:opacity-50"
-              >
-                {chip}
-              </button>
-            ))}
-          </div>
+        <div className="flex flex-col flex-1 min-h-0">
+          {/* Scrollable Welcome / Chat Area */}
+          <div className="flex-1 overflow-y-auto p-4">
+            {chatMessages.length === 0 ? (
+              <div className="min-h-[340px] flex flex-col items-center justify-center text-center px-3 py-6">
+                {/* Hero Bot Icon Tile with Ambient Emerald Glow */}
+                <div className="relative mb-5">
+                  <div className="absolute inset-0 bg-emerald-500/20 blur-[36px] rounded-full" />
+                  <div className="relative w-16 h-16 mx-auto rounded-2xl bg-gradient-to-b from-neutral-50 to-white dark:from-[#1d2723] dark:to-[#141b18] border border-neutral-200/90 dark:border-white/10 shadow-xl flex items-center justify-center">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500 dark:text-emerald-400 drop-shadow-[0_0_12px_rgba(52,211,153,0.45)]">
+                      <path d="M12 8V4H8" />
+                      <rect width="16" height="12" x="4" y="8" rx="2" />
+                      <path d="M2 14h2" />
+                      <path d="M20 14h2" />
+                      <path d="M15 13v2" />
+                      <path d="M9 13v2" />
+                    </svg>
+                  </div>
+                </div>
 
-          {/* Question Input */}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleAskDoubt();
-            }}
-            className="flex gap-2"
-          >
-            <input
-              type="text"
-              placeholder="Ask a doubt about this lesson..."
-              value={userQuestion}
-              onChange={(e) => setUserQuestion(e.target.value)}
-              className="flex-1 rounded-lg border border-neutral-200 dark:border-white/10 bg-neutral-50 dark:bg-zinc-950 px-3 py-2 text-xs text-neutral-900 dark:text-zinc-100 placeholder:text-neutral-400 dark:placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none transition"
-            />
-            <button
-              type="submit"
-              disabled={askingAi || !userQuestion.trim()}
-              className="flex items-center justify-center rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-zinc-900 hover:opacity-90 px-3.5 py-2 text-xs font-medium transition disabled:opacity-30"
-              title="Send question"
-            >
-              {askingAi ? (
-                <SparklesIcon size={13} className="animate-spin" />
-              ) : (
-                <ArrowRightIcon size={13} />
-              )}
-            </button>
-          </form>
+                <h3 className="text-xl font-semibold text-neutral-900 dark:text-zinc-100 tracking-tight mb-1.5">
+                  How can I help you today?
+                </h3>
+                <p className="text-xs text-neutral-500 dark:text-zinc-400 max-w-xs mb-6 leading-relaxed">
+                  I can summarize the video, explain complex topics, or create a quiz for you.
+                </p>
 
-          {/* Chat / Answers Stream */}
-          <div className="space-y-3 pt-1">
-            {chatMessages.length === 0 && (
-              <div className="rounded-xl border border-dashed border-neutral-200 dark:border-white/10 p-5 text-center text-xs text-neutral-500 dark:text-zinc-400">
-                Type your question or click a prompt above to get instant explanations.
+                {/* 2x2 Prompt Suggestion Chips */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-sm">
+                  {[
+                    "Summarize video",
+                    "Explain concepts",
+                    "Practical examples",
+                    "Study guide",
+                  ].map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => {
+                        setUserQuestion(chip);
+                        handleAskDoubt(chip);
+                      }}
+                      disabled={askingAi}
+                      className="text-xs text-left px-3.5 py-3 rounded-xl bg-neutral-100/80 dark:bg-white/[0.04] hover:bg-neutral-100 dark:hover:bg-white/[0.08] border border-neutral-200/70 dark:border-white/10 hover:border-emerald-500/40 text-neutral-600 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 flex items-center gap-2.5 shadow-2xs transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-50 shrink-0">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                      </svg>
+                      <span className="font-medium truncate">{chip}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {chatMessages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className="rounded-xl border border-neutral-200/80 dark:border-white/10 bg-neutral-50/70 dark:bg-white/[0.03] p-3.5 space-y-2.5 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-neutral-200/60 dark:border-white/10">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-500/15 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                          Q
+                        </span>
+                        <span className="font-semibold text-neutral-900 dark:text-zinc-100 truncate">
+                          {msg.question}
+                        </span>
+                        <span className="text-[10px] text-neutral-400 dark:text-zinc-500 font-mono shrink-0">
+                          @{msg.timeStr}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSaveToNotes("chat", msg)}
+                        disabled={savingNote}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-neutral-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 shrink-0 cursor-pointer"
+                      >
+                        <CheckCircleIcon size={12} className="text-emerald-500" />
+                        <span>Save</span>
+                      </button>
+                    </div>
+                    <div className="pt-0.5">
+                      <CleanAiMessageView text={msg.answer} />
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
+          </div>
 
-            {chatMessages.map((msg) => (
-              <div
-                key={msg.id}
-                className="rounded-xl border border-neutral-200/70 dark:border-white/[0.06] bg-neutral-50/60 dark:bg-zinc-900/30 p-3.5 space-y-2 text-xs"
+          {/* Bottom Sticky Input Bar (SyncStudy Style) */}
+          <div className="p-3 pt-2 bg-white dark:bg-[#141b18] border-t border-neutral-200/70 dark:border-white/10">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleAskDoubt();
+              }}
+              className="relative flex items-center bg-neutral-100/90 dark:bg-[#1a231f] border border-neutral-200/90 dark:border-white/10 rounded-xl overflow-hidden shadow-xs focus-within:border-emerald-500/50 focus-within:ring-4 focus-within:ring-emerald-500/10 transition"
+            >
+              <input
+                type="text"
+                placeholder="Ask anything about this lesson..."
+                value={userQuestion}
+                onChange={(e) => setUserQuestion(e.target.value)}
+                className="flex-1 bg-transparent text-sm text-neutral-900 dark:text-zinc-100 placeholder:text-neutral-400 dark:placeholder:text-zinc-500 px-4 py-3 font-medium outline-none"
+              />
+              <button
+                type="submit"
+                disabled={askingAi || !userQuestion.trim()}
+                className="mr-1.5 px-3.5 py-2 bg-neutral-900 dark:bg-emerald-500 hover:bg-neutral-800 dark:hover:bg-emerald-400 text-white dark:text-zinc-950 rounded-lg flex items-center gap-1.5 text-xs font-semibold transition disabled:opacity-35 cursor-pointer"
+                title="Send question"
               >
-                <div className="flex items-center justify-between pb-1.5 border-b border-neutral-200/50 dark:border-white/[0.04]">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-neutral-900 dark:text-zinc-200">
-                      Q: {msg.question}
-                    </span>
-                    <span className="text-[10px] text-neutral-400 dark:text-zinc-500 font-mono">
-                      @{msg.timeStr}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleSaveToNotes("chat", msg)}
-                    disabled={savingNote}
-                    className="inline-flex items-center gap-1 text-[11px] text-neutral-500 dark:text-zinc-400 hover:text-neutral-800 dark:hover:text-zinc-200"
-                  >
-                    <CheckCircleIcon size={12} className="text-emerald-500" />
-                    <span>Save</span>
-                  </button>
-                </div>
-                <div className="pt-0.5">
-                  <CleanAiMessageView text={msg.answer} />
-                </div>
-              </div>
-            ))}
+                {askingAi ? (
+                  <SparklesIcon size={13} className="animate-spin" />
+                ) : (
+                  <ArrowRightIcon size={13} />
+                )}
+                <span>{askingAi ? "Thinking" : "Ask"}</span>
+              </button>
+            </form>
           </div>
         </div>
       )}
