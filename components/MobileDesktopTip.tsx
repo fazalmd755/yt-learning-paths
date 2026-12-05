@@ -37,16 +37,16 @@ export default function MobileDesktopTip() {
     <div
       role="status"
       aria-live="polite"
-      className="md:hidden fixed bottom-[84px] left-3 right-3 z-40 mx-auto max-w-md rounded-2xl border border-neutral-200 dark:border-white/15 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-3.5 shadow-xl"
+      className="md:hidden fixed bottom-[82px] left-3.5 right-3.5 z-40 mx-auto max-w-[390px] rounded-2xl border border-neutral-200 dark:border-white/15 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md px-4 py-3 shadow-xl"
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-center gap-3">
         <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400"
           aria-hidden="true"
         >
           <svg
-            width="18"
-            height="18"
+            width="16"
+            height="16"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -61,10 +61,10 @@ export default function MobileDesktopTip() {
 
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold text-neutral-900 dark:text-zinc-100 leading-snug">
-            Best experienced on Laptop or Computer
+            Best on Laptop or Computer
           </p>
-          <p className="mt-0.5 text-[11px] text-neutral-600 dark:text-zinc-400 leading-relaxed">
-            Watchlify is built for desktop study — open on a laptop or PC for side-by-side video, timestamped notes &amp; full workspace.
+          <p className="mt-0.5 text-[11px] text-neutral-600 dark:text-zinc-400 leading-snug">
+            Open on desktop for side-by-side video, notes &amp; full workspace.
           </p>
         </div>
 
