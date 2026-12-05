@@ -10423,8 +10423,23 @@ textarea::placeholder {
   pointer-events: none;
 }
 .leetcode-slot-today {
-  outline: 1.5px solid #38bdf8;
+  outline: 1.5px solid #10b981;
   outline-offset: 1px;
+}
+.heatmap-level-0 {
+  background: #19211d;
+}
+.heatmap-level-1 {
+  background: #143d2b;
+}
+.heatmap-level-2 {
+  background: #1b6b45;
+}
+.heatmap-level-3 {
+  background: #10b981;
+}
+.heatmap-level-4 {
+  background: #34d399;
 }
 .leetcode-month-label {
   font-size: 10px;
@@ -14196,8 +14211,23 @@ html.light .leetcode-legend {
   color: #64748b !important;
 }
 
-html.light .legend-box.bg-\[\#282b33\] {
-  background: #e2e8f0 !important;
+html.light .heatmap-level-0 {
+  background: #eaf1ed !important;
+}
+html.light .heatmap-level-1 {
+  background: #b7e4c7 !important;
+}
+html.light .heatmap-level-2 {
+  background: #52b788 !important;
+}
+html.light .heatmap-level-3 {
+  background: #2e7d47 !important;
+}
+html.light .heatmap-level-4 {
+  background: #1e3f2d !important;
+}
+html.light .leetcode-slot-today {
+  outline-color: #1e3f2d;
 }
 
 html.light .leetcode-tooltip {

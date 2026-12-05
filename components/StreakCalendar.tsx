@@ -164,16 +164,16 @@ export default function StreakCalendar({
   const getCellColor = (slot: CalendarSlot) => {
     switch (slot.level) {
       case 4:
-        return "bg-[#86efac]"; // Bright mint green
+        return "heatmap-level-4";
       case 3:
-        return "bg-[#22c55e]"; // Vibrant green
+        return "heatmap-level-3";
       case 2:
-        return "bg-[#16a34a]"; // Medium emerald
+        return "heatmap-level-2";
       case 1:
-        return "bg-[#15803d]"; // Deep green
+        return "heatmap-level-1";
       case 0:
       default:
-        return "bg-[#282b33]"; // LeetCode dark square
+        return "heatmap-level-0";
     }
   };
 
@@ -289,11 +289,11 @@ export default function StreakCalendar({
       <div className="leetcode-heatmap-footer">
         <div className="leetcode-legend">
           <span>Less</span>
-          <span className="legend-box bg-[#282b33]" />
-          <span className="legend-box bg-[#15803d]" />
-          <span className="legend-box bg-[#16a34a]" />
-          <span className="legend-box bg-[#22c55e]" />
-          <span className="legend-box bg-[#86efac]" />
+          <span className="legend-box heatmap-level-0" />
+          <span className="legend-box heatmap-level-1" />
+          <span className="legend-box heatmap-level-2" />
+          <span className="legend-box heatmap-level-3" />
+          <span className="legend-box heatmap-level-4" />
           <span>More</span>
         </div>
         <span className="leetcode-footer-hint">Live daily tracking</span>
