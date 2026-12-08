@@ -103,8 +103,6 @@ function LearnerAvatar({
   entry: PublicLeaderboardEntry;
   size?: "sm" | "md" | "lg";
 }) {
-  const [imgFailed, setImgFailed] = useState(false);
-
   const sizeClass =
     size === "lg"
       ? "h-14 w-14 text-lg"
@@ -115,22 +113,6 @@ function LearnerAvatar({
   const initial =
     entry.displayName.replace(/^Learner #/i, "").trim().charAt(0).toUpperCase() || "L";
   const gradient = getAvatarGradient(entry.memberCode + entry.displayName);
-
-  if (entry.avatarUrl && !imgFailed) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={entry.avatarUrl}
-        alt={entry.displayName}
-        referrerPolicy="no-referrer"
-        onError={() => setImgFailed(true)}
-        className={cn(
-          sizeClass,
-          "rounded-full object-cover border border-neutral-200 dark:border-white/15 shrink-0 bg-neutral-100 dark:bg-zinc-900"
-        )}
-      />
-    );
-  }
 
   return (
     <div

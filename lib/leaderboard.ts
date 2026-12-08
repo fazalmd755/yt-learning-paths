@@ -137,7 +137,7 @@ function createSeededDemoUsers(): RawLeaderboardUser[] {
       displayName: name,
       hasCustomName: true,
       avatarUrl: null,
-      learningFocus: DEMO_FOCUSES[i % DEMO_FOCUSES.length],
+      learningFocus: i % 3 === 0 ? null : DEMO_FOCUSES[i % DEMO_FOCUSES.length],
       timezone: "Asia/Kolkata",
       createdAt: `2026-${joinMonth}-${joinDay}T09:00:00.000Z`,
       allTimeSeconds,
@@ -164,21 +164,6 @@ function isConfiguredAdminEnv(): boolean {
       !url.includes("placeholder.supabase.co") &&
       !key.includes("placeholder-service-key")
   );
-}
-
-function sanitizeUrl(raw: unknown): string | null {
-  if (typeof raw !== "string") return null;
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-      return parsed.toString();
-    }
-  } catch {
-    return null;
-  }
-  return null;
 }
 
 function sanitizeText(raw: unknown, maxLen: number): string | null {
@@ -296,14 +281,6 @@ async function fetchRawLeaderboardDataset(): Promise<{
         sanitizeText(u.user_metadata?.name, 80);
 
       const displayName = rawName ?? formatReadableNameFromEmail(u.email);
-
-      const avatarUrl =
-        sanitizeUrl(u.user_metadata?.avatar_url) ??
-        sanitizeUrl(u.user_metadata?.picture) ??
-        sanitizeUrl(u.identities?.[0]?.identity_data?.avatar_url) ??
-        sanitizeUrl(u.identities?.[0]?.identity_data?.picture) ??
-        null;
-
       const learningFocus = sanitizeText(u.user_metadata?.learning_focus, 60);
 
       authUsers.push({
@@ -311,7 +288,7 @@ async function fetchRawLeaderboardDataset(): Promise<{
         createdAt: u.created_at ?? new Date().toISOString(),
         displayName,
         hasCustomName: Boolean(rawName),
-        avatarUrl,
+        avatarUrl: null,
         learningFocus,
       });
     }
@@ -456,7 +433,7 @@ async function fetchRawLeaderboardDataset(): Promise<{
 
 const getCachedRawLeaderboard = unstable_cache(
   fetchRawLeaderboardDataset,
-  ["public-study-leaderboard-v2"],
+  ["public-study-leaderboard-v3"],
   { revalidate: 30, tags: ["leaderboard"] }
 );
 
