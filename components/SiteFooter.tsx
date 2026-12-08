@@ -33,6 +33,9 @@ export default function SiteFooter() {
             <h3 className="footer-col-title">Learn & Explore</h3>
             <ul className="footer-links-list">
               <li>
+                <Link href="/leaderboard">Study Leaderboard</Link>
+              </li>
+              <li>
                 <Link href="/study-hubs">Study Hubs</Link>
               </li>
               <li>

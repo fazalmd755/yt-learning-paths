@@ -25,6 +25,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
+      url: `${siteUrl}/leaderboard`,
+      lastModified,
+      changeFrequency: "hourly",
+      priority: 0.9,
+    },
+    {
       url: `${siteUrl}/study-hubs`,
       lastModified,
       changeFrequency: "daily",

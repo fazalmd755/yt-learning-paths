@@ -8605,7 +8605,18 @@ main,
   border-radius: 9999px !important;
   border: none !important;
   background: transparent !important;
+  white-space: nowrap !important;
   transition: all 0.18s ease !important;
+}
+
+@media (max-width: 900px) {
+  .site-nav-links {
+    gap: 2px !important;
+  }
+  .site-nav-links a {
+    font-size: 12.5px !important;
+    padding: 6px 9px !important;
+  }
 }
 
 .site-nav-links a:hover {

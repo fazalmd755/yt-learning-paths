@@ -465,6 +465,9 @@ export default function SiteHeader({
             <Link href="/dashboard" onClick={() => setProfileOpen(false)}>
               Dashboard
             </Link>
+            <Link href="/leaderboard" onClick={() => setProfileOpen(false)}>
+              Study Leaderboard
+            </Link>
             <Link href="/settings" onClick={() => setProfileOpen(false)}>
               Profile settings
             </Link>

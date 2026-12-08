@@ -288,6 +288,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {user ? <Link href="/dashboard">Dashboard</Link> : null}
                 <Link href="/study-hubs">Study Hubs</Link>
                 <Link href="/planner">Planner</Link>
+                <Link href="/leaderboard">Leaderboard</Link>
               </div>
               <ThemeToggle />
               {user && headerData ? (

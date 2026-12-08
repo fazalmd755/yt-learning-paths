@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
 export type SettingsActionState = {
@@ -60,6 +60,8 @@ export async function saveProfileSettings(
 
   revalidatePath("/settings");
   revalidatePath("/dashboard");
+  revalidatePath("/leaderboard");
+  revalidateTag("leaderboard");
   return { ...idleState, status: "success", message: "Profile updated successfully! Progress recalculated." };
 }
 

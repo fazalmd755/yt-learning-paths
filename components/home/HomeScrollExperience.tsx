@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, useReducedMotion } from "motion/react";
 import HeroUrlInput from "@/components/HeroUrlInput";
+import LeaderboardHomePreview from "@/components/LeaderboardHomePreview";
 import SiteFooter from "@/components/SiteFooter";
 import { ArrowRightIcon, CheckIcon } from "@/components/Icons";
 import type { WatchlifyScrollState } from "./WatchlifyPrismModel";
@@ -155,6 +156,12 @@ export default function HomeScrollExperience({
                   className="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white transition"
                 >
                   Plan your week
+                </Link>
+                <Link
+                  href="/leaderboard"
+                  className="underline underline-offset-4 hover:text-neutral-900 dark:hover:text-white transition"
+                >
+                  Leaderboard
                 </Link>
               </div>
             </motion.div>
@@ -330,6 +337,9 @@ export default function HomeScrollExperience({
                 </Link>
               </div>
             </motion.div>
+
+            {/* Live Public Study Leaderboard Preview */}
+            <LeaderboardHomePreview />
 
             {/* Minimal FAQ Accordion */}
             <div className="rounded-2xl border border-neutral-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#09090b]/95 shadow-[0_12px_36px_-12px_rgba(15,23,42,0.07)] dark:shadow-none p-5 md:p-7">
