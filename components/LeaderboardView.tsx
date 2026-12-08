@@ -275,19 +275,9 @@ export default function LeaderboardView({
     });
   }, [data.entries, searchQuery, onlyActive]);
 
-  const gapToNextRank = useMemo(() => {
-    const me = data.currentUserEntry;
-    if (!me || me.rank <= 1) return null;
-    const ahead = [...data.entries]
-      .reverse()
-      .find((e) => e.rank < me.rank && e.totalSeconds > me.totalSeconds);
-    if (!ahead) return null;
-    const diffSec = ahead.totalSeconds - me.totalSeconds;
-    return {
-      targetRank: ahead.rank,
-      diffFormatted: formatDuration(diffSec),
-    };
-  }, [data.currentUserEntry, data.entries]);
+  const isCurrentUserInPublicTop = useMemo(() => {
+    return data.entries.some((e) => e.isCurrentUser);
+  }, [data.entries]);
 
   const activeTimeframeMeta =
     TIMEFRAME_OPTIONS.find((t) => t.id === timeframe) ?? TIMEFRAME_OPTIONS[0];
@@ -320,8 +310,9 @@ export default function LeaderboardView({
             </h1>
 
             <p className="text-sm text-neutral-600 dark:text-zinc-400 leading-relaxed">
-              Every learner on Watchlify ranked by verified focused study hours. Watch lessons in
-              the distraction-free player to climb the ranks and build your study streak.
+              Top {data.publicLimit} learners on Watchlify ranked publicly by verified focused study
+              hours. Sign in to view your own live rank inside your account and climb into the Top{" "}
+              {data.publicLimit}.
             </p>
           </div>
 
@@ -369,10 +360,10 @@ export default function LeaderboardView({
           <div className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-neutral-50/80 dark:bg-white/[0.03] p-3.5">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
               <Users size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Total Ranked</span>
+              <span>Public Board</span>
             </div>
             <div className="mt-1 font-mono text-xl font-extrabold text-neutral-900 dark:text-white tabular-nums">
-              {data.totalLearners}
+              Top {data.entries.length}
             </div>
           </div>
 
@@ -434,8 +425,10 @@ export default function LeaderboardView({
                 {timeframe === "all" ? "overall" : activeTimeframeMeta.hint.toLowerCase()}
                 {data.currentUserEntry.rank === 1 && data.currentUserEntry.totalSeconds > 0
                   ? " · You are leading the board!"
-                  : gapToNextRank
-                  ? ` · ${gapToNextRank.diffFormatted} away from #${gapToNextRank.targetRank}`
+                  : !isCurrentUserInPublicTop && data.currentUserTop100GapSeconds !== null
+                  ? ` · Study ${formatDuration(data.currentUserTop100GapSeconds)} more to enter Top ${data.publicLimit}`
+                  : data.currentUserNextRankGap
+                  ? ` · ${formatDuration(data.currentUserNextRankGap.secondsNeeded)} away from #${data.currentUserNextRankGap.targetRank}`
                   : ""}
               </p>
             </div>
@@ -450,21 +443,29 @@ export default function LeaderboardView({
                 Add Display Name →
               </Link>
             )}
-            <button
-              type="button"
-              onClick={scrollToCurrentUser}
-              className="rounded-full border border-emerald-600/30 dark:border-emerald-400/30 bg-white/80 dark:bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-200 hover:bg-white dark:hover:bg-emerald-500/25 transition cursor-pointer"
-            >
-              Locate My Row ↓
-            </button>
+            {isCurrentUserInPublicTop ? (
+              <button
+                type="button"
+                onClick={scrollToCurrentUser}
+                className="rounded-full border border-emerald-600/30 dark:border-emerald-400/30 bg-white/80 dark:bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-200 hover:bg-white dark:hover:bg-emerald-500/25 transition cursor-pointer"
+              >
+                Locate My Row ↓
+              </button>
+            ) : (
+              <span className="rounded-full border border-neutral-300/80 dark:border-white/15 bg-white/70 dark:bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold text-neutral-700 dark:text-zinc-300">
+                Visible only to you (Outside Top {data.publicLimit})
+              </span>
+            )}
           </div>
         </section>
       ) : (
         <section className="rounded-[22px] border border-neutral-200/90 dark:border-white/10 bg-white/90 dark:bg-[#111114]/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="text-xs sm:text-sm text-neutral-600 dark:text-zinc-300">
-            <strong className="text-neutral-900 dark:text-white">Public Leaderboard:</strong>{" "}
-            Anyone can view all learner rankings. Sign in with Google to log study hours and earn
-            your rank.
+            <strong className="text-neutral-900 dark:text-white">
+              Public Top {data.publicLimit}:
+            </strong>{" "}
+            Only the Top {data.publicLimit} learners are displayed publicly. Sign in with Google to
+            see your personal rank in your account.
           </div>
           <Link
             href="/login"
@@ -621,7 +622,7 @@ export default function LeaderboardView({
                   : "bg-neutral-50 dark:bg-white/[0.04] border-neutral-200 dark:border-white/10 text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white"
               )}
             >
-              {onlyActive ? "Showing Studied > 0m" : `All Users (${data.totalLearners})`}
+              {onlyActive ? "Showing Studied > 0m" : `Top ${data.entries.length} Public`}
             </button>
           </div>
 
@@ -844,11 +845,11 @@ export default function LeaderboardView({
         {/* Footnote on fair tracking */}
         <div className="pt-3 border-t border-neutral-200/70 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500 dark:text-zinc-400">
           <span>
-            Rankings update automatically from verified active video playback time (seeking &amp;
-            idle pauses excluded).
+            Only the Top {data.publicLimit} learners appear publicly. Other users see their own rank
+            privately inside their account.
           </span>
           <span className="font-mono">
-            Showing {filteredEntries.length} of {data.totalLearners} users
+            Showing {filteredEntries.length} of Top {data.entries.length}
           </span>
         </div>
       </section>

@@ -30,7 +30,7 @@ export default function ProfileLeaderboardCard({ leaderboard }: Props) {
           href="/leaderboard"
           className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#1e3f2d] hover:bg-[#142a1e] dark:bg-emerald-500 dark:hover:bg-emerald-400 px-4 py-2 text-xs font-bold !text-white dark:!text-[#09090b] transition shrink-0"
         >
-          <span>View Full Public Leaderboard</span>
+          <span>View Public Top {leaderboard.publicLimit}</span>
           <ArrowRight size={13} />
         </Link>
       </div>
@@ -56,6 +56,16 @@ export default function ProfileLeaderboardCard({ leaderboard }: Props) {
               <span className="text-amber-600 dark:text-amber-400 font-semibold">
                 🔥 {me.currentStreak}d streak
               </span>
+              {leaderboard.currentUserTop100GapSeconds !== null && (
+                <>
+                  {" "}
+                  ·{" "}
+                  <span className="text-neutral-700 dark:text-zinc-200 font-medium">
+                    {formatDuration(leaderboard.currentUserTop100GapSeconds)} needed to enter Top{" "}
+                    {leaderboard.publicLimit}
+                  </span>
+                </>
+              )}
             </p>
           </div>
 
@@ -63,7 +73,7 @@ export default function ProfileLeaderboardCard({ leaderboard }: Props) {
             href="/leaderboard"
             className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 underline underline-offset-4 hover:opacity-80"
           >
-            See everyone&apos;s rank ↗
+            Open Top {leaderboard.publicLimit} ↗
           </Link>
         </div>
       )}
@@ -71,8 +81,8 @@ export default function ProfileLeaderboardCard({ leaderboard }: Props) {
       {/* Top 5 Preview List inside Profile */}
       <div className="mt-4 space-y-2">
         <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400 px-1">
-          <span>Top Learners by Study Hours</span>
-          <span>{leaderboard.totalLearners} Publicly Ranked</span>
+          <span>Top 5 Leaders by Study Hours</span>
+          <span>Public Top {leaderboard.entries.length}</span>
         </div>
 
         <div className="divide-y divide-neutral-200/70 dark:divide-white/[0.07] rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-neutral-50/70 dark:bg-white/[0.02] overflow-hidden">

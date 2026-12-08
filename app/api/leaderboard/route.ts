@@ -22,7 +22,7 @@ export async function GET(req: Request) {
 
   const rawLimit = Number(searchParams.get("limit"));
   const limit =
-    Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(500, Math.floor(rawLimit)) : null;
+    Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(100, Math.floor(rawLimit)) : null;
 
   let currentUserId: string | null = null;
   try {

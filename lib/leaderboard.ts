@@ -28,12 +28,15 @@ export type PublicLeaderboardEntry = {
 
 export type LeaderboardSummary = {
   timeframe: LeaderboardTimeframe;
+  publicLimit: number;
   totalLearners: number;
   activeLearners: number;
   totalStudySeconds: number;
   topStreak: number;
   updatedAt: string;
   currentUserEntry: PublicLeaderboardEntry | null;
+  currentUserNextRankGap: { targetRank: number; secondsNeeded: number } | null;
+  currentUserTop100GapSeconds: number | null;
   entries: PublicLeaderboardEntry[];
 };
 
@@ -58,6 +61,7 @@ type RawLeaderboardUser = {
 };
 
 const PAGE_SIZE = 1000;
+const PUBLIC_TOP_LIMIT = 100;
 
 const DEMO_NAMES: readonly string[] = [
   "Aarav Sharma", "Priya Patel", "Rohan Verma", "Ananya Iyer", "Kabir Malhotra",
@@ -507,8 +511,9 @@ export async function getPublicLeaderboard(options?: {
   let activeLearners = 0;
   let topStreak = 0;
   let currentUserEntry: PublicLeaderboardEntry | null = null;
+  let currentUserIndex = -1;
 
-  const entries: PublicLeaderboardEntry[] = sorted.map((u, idx) => {
+  const allEntries: PublicLeaderboardEntry[] = sorted.map((u, idx) => {
     const totalSeconds = pickSeconds(u);
     if (prevSeconds === null || totalSeconds < prevSeconds) {
       currentRank = idx + 1;
@@ -539,20 +544,56 @@ export async function getPublicLeaderboard(options?: {
 
     if (isCurrentUser) {
       currentUserEntry = entry;
+      currentUserIndex = idx;
     }
 
     return entry;
   });
 
+  // Compute personal progression hints BEFORE slicing public list to Top 100
+  let currentUserNextRankGap: { targetRank: number; secondsNeeded: number } | null = null;
+  let currentUserTop100GapSeconds: number | null = null;
+
+  if (currentUserEntry && currentUserIndex > 0) {
+    const myEntry: PublicLeaderboardEntry = currentUserEntry;
+    if (myEntry.rank > 1) {
+      for (let i = currentUserIndex - 1; i >= 0; i -= 1) {
+        if (allEntries[i].totalSeconds > myEntry.totalSeconds) {
+          currentUserNextRankGap = {
+            targetRank: allEntries[i].rank,
+            secondsNeeded: allEntries[i].totalSeconds - myEntry.totalSeconds,
+          };
+          break;
+        }
+      }
+    }
+
+    if (currentUserIndex >= PUBLIC_TOP_LIMIT) {
+      const cutoffEntry = allEntries[PUBLIC_TOP_LIMIT - 1];
+      if (cutoffEntry) {
+        currentUserTop100GapSeconds = Math.max(
+          1,
+          cutoffEntry.totalSeconds - myEntry.totalSeconds
+        );
+      }
+    }
+  }
+
+  // Strictly expose only Top 100 entries publicly
+  const publicEntries = allEntries.slice(0, PUBLIC_TOP_LIMIT);
+
   return {
     timeframe,
-    totalLearners: entries.length,
+    publicLimit: PUBLIC_TOP_LIMIT,
+    totalLearners: allEntries.length,
     activeLearners,
     totalStudySeconds,
     topStreak,
     updatedAt,
     currentUserEntry,
-    entries,
+    currentUserNextRankGap,
+    currentUserTop100GapSeconds,
+    entries: publicEntries,
   };
 }
 
