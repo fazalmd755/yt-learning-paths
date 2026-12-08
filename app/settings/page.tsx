@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
+import ProfileLeaderboardCard from "@/components/ProfileLeaderboardCard";
 import ProfileSettingsForms from "@/components/ProfileSettingsForms";
+import { getPublicLeaderboard } from "@/lib/leaderboard";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -9,11 +11,14 @@ export default async function SettingsPage() {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) redirect("/login");
 
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("daily_goal_minutes, reminder_enabled")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile, error }, leaderboard] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("daily_goal_minutes, reminder_enabled")
+      .eq("id", user.id)
+      .maybeSingle(),
+    getPublicLeaderboard({ timeframe: "all", currentUserId: user.id }).catch(() => null),
+  ]);
   if (error) throw new Error(`Could not load profile settings: ${error.message}`);
 
   const displayName = [user.user_metadata?.display_name, user.user_metadata?.full_name, user.user_metadata?.name]
@@ -43,6 +48,7 @@ export default async function SettingsPage() {
         dailyGoalMinutes={profile?.daily_goal_minutes ?? 15}
         reminderEnabled={profile?.reminder_enabled ?? true}
       />
+      {leaderboard && <ProfileLeaderboardCard leaderboard={leaderboard} />}
     </main>
   );
 }

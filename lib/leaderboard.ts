@@ -59,6 +59,98 @@ type RawLeaderboardUser = {
 
 const PAGE_SIZE = 1000;
 
+const DEMO_NAMES: readonly string[] = [
+  "Aarav Sharma", "Priya Patel", "Rohan Verma", "Ananya Iyer", "Kabir Malhotra",
+  "Sneha Kulkarni", "Aditya Nair", "Diya Mukherjee", "Vikram Singh", "Ishita Gupta",
+  "Arjun Mehta", "Neha Deshmukh", "Siddharth Joshi", "Kavya Reddy", "Pranav Tiwari",
+  "Riya Chatterjee", "Harshvardhan Rao", "Meera Krishnan", "Yash Agarwal", "Nandini Bose",
+  "Devansh Kapoor", "Tanvi Bansal", "Karanveer Gill", "Pooja Saxena", "Nikhil Choudhary",
+  "Aditi Mishra", "Saurabh Pandey", "Shruti Menon", "Varun Khanna", "Ritika Sinha",
+  "Manish Thakur", "Simran Kaur", "Abhishek Yadav", "Aishwarya Pillai", "Deepak Chauhan",
+  "Nisha Dubey", "Gaurav Srivastava", "Komal Bhardwaj", "Tushar Gokhale", "Pallavi Hegde",
+  "Akash Kulkarni", "Swati Sengupta", "Rahul Kashyap", "Bhavna Rajput", "Vivek Bhatia",
+  "Divya Nambiar", "Kunal Aggarwal", "Sonal Jain", "Mayank Tripathi", "Anjali Sawant",
+  "Rishabh Mittal", "Payal Goel", "Sandeep Bisht", "Radhika Kulkarni", "Omkar Patil",
+  "Esha Banerjee", "Mohit Saini", "Khushi Malhotra", "Rajat Arora", "Sakshi Rawat",
+  "Chirag Solanki", "Mansi Deshpande", "Ashish Tomar", "Kritika Vyas", "Tarun Grover",
+  "Nikita Joshi", "Shubham Dwivedi", "Lavanya Shetty", "Prateek Mathur", "Zoya Siddiqui",
+  "Ayushman Das", "Vanshika Garg", "Hemant Rathore", "Sonali Pradhan", "Piyush Verma",
+  "Garima Chawla", "Neeraj Negi", "Aakanksha Roy", "Sahil Malhotra", "Tanya Srivastava",
+  "Keshav Sharma", "Aparna Nair", "Lakshay Singhal", "Roshni Tiwari", "Uday Pratap",
+  "Charu Kulkarni", "Dhruv Saxena", "Sanya Kapoor", "Parth Trivedi", "Jhanvi Patel",
+  "Arnav Sengupta", "Mahima Yadav", "Tejas Deshmukh", "Shreya Bhattacharya", "Kartikeya Rao",
+  "Niharika Mehta", "Anirudh Menon", "Priyanka Joshi", "Devika Choudhary", "Samarth Gupta",
+];
+
+const DEMO_FOCUSES: readonly string[] = [
+  "GATE CSE 2026",
+  "Full-Stack Web Dev",
+  "DSA & LeetCode",
+  "Machine Learning & AI",
+  "System Design",
+  "B.Tech Semester Exams",
+  "Python & Data Science",
+  "Backend Engineering",
+  "React & Next.js",
+  "Cloud & DevOps",
+  "Competitive Programming",
+  "Cybersecurity & Networks",
+];
+
+function createSeededDemoUsers(): RawLeaderboardUser[] {
+  return DEMO_NAMES.map((name, i) => {
+    const seed = (i + 1) * 2654435761;
+    const frac1 = ((seed >>> 0) % 1000) / 1000;
+    const frac2 = (((seed * 31) >>> 0) % 1000) / 1000;
+    const frac3 = (((seed * 97) >>> 0) % 1000) / 1000;
+
+    // Smooth curve from ~48.5 hrs down to ~0.25 hrs (15 mins)
+    const rankProgress = i / (DEMO_NAMES.length - 1);
+    const baseHours = 48.5 * Math.pow(1 - rankProgress, 1.85) + 0.25;
+    const jitterHours = (frac1 - 0.5) * (baseHours * 0.08);
+    const allTimeSeconds = Math.max(900, Math.round((baseHours + jitterHours) * 3600));
+
+    const monthRatio = 0.35 + frac2 * 0.4;
+    const monthSeconds = Math.min(allTimeSeconds, Math.round(allTimeSeconds * monthRatio));
+    const weekRatio = i % 11 === 10 ? 0 : 0.14 + frac3 * 0.24;
+    const weekSeconds = Math.min(monthSeconds, Math.round(monthSeconds * weekRatio));
+
+    const allActiveDays = Math.max(1, Math.min(48, Math.round(allTimeSeconds / 4200 + frac2 * 4)));
+    const monthActiveDays = Math.max(1, Math.min(28, Math.round(allActiveDays * monthRatio)));
+    const weekActiveDays = weekSeconds > 0 ? Math.max(1, Math.min(7, Math.round(1 + frac3 * 5))) : 0;
+
+    const currentStreak =
+      weekSeconds > 0 ? Math.max(1, Math.min(21, Math.round((1 - rankProgress) * 14 + frac1 * 6))) : 0;
+    const completedVideos = Math.max(1, Math.round(allTimeSeconds / 2100 + frac2 * 3));
+    const coursesCount = Math.max(1, Math.min(8, Math.round(1 + (1 - rankProgress) * 5 + frac3 * 2)));
+
+    const joinDay = String(1 + (i % 28)).padStart(2, "0");
+    const joinMonth = String(1 + (i % 9)).padStart(2, "0");
+
+    return {
+      id: `demo-user-${String(i + 1).padStart(3, "0")}`,
+      memberCode: `demo-${String(i + 1).padStart(3, "0")}`,
+      displayName: name,
+      hasCustomName: true,
+      avatarUrl: null,
+      learningFocus: DEMO_FOCUSES[i % DEMO_FOCUSES.length],
+      timezone: "Asia/Kolkata",
+      createdAt: `2026-${joinMonth}-${joinDay}T09:00:00.000Z`,
+      allTimeSeconds,
+      monthSeconds,
+      weekSeconds,
+      allActiveDays,
+      monthActiveDays,
+      weekActiveDays,
+      currentStreak,
+      completedVideos,
+      coursesCount,
+    };
+  });
+}
+
+const DEMO_USERS: RawLeaderboardUser[] = createSeededDemoUsers();
+
 function isConfiguredAdminEnv(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -90,6 +182,31 @@ function sanitizeText(raw: unknown, maxLen: number): string | null {
   const cleaned = raw.replace(/\s+/g, " ").trim();
   if (!cleaned) return null;
   return cleaned.slice(0, maxLen);
+}
+
+function formatReadableNameFromEmail(email: string | undefined | null): string {
+  if (!email || typeof email !== "string") return "Watchlify Scholar";
+  const localPart = email.split("@")[0] ?? "";
+  const cleaned = localPart
+    .replace(/[._+\-]+/g, " ")
+    .replace(/[0-9]+/g, " ")
+    .replace(/[^a-zA-Z\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const words = cleaned
+    .split(" ")
+    .map((w) => w.trim())
+    .filter((w) => w.length >= 2)
+    .slice(0, 2);
+
+  if (words.length === 0) {
+    return "Watchlify Scholar";
+  }
+
+  return words
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join(" ");
 }
 
 export function getRankTier(allTimeSeconds: number): RankTier {
@@ -146,12 +263,11 @@ async function fetchRawLeaderboardDataset(): Promise<{
   updatedAt: string;
 }> {
   if (!isConfiguredAdminEnv()) {
-    return { users: [], updatedAt: new Date().toISOString() };
+    return { users: [...DEMO_USERS], updatedAt: new Date().toISOString() };
   }
 
   const admin = createAdminClient();
 
-  // 1. Fetch all registered auth users via pagination (extracting ONLY public-safe display fields)
   const authUsers: Array<{
     id: string;
     createdAt: string;
@@ -175,8 +291,7 @@ async function fetchRawLeaderboardDataset(): Promise<{
         sanitizeText(u.user_metadata?.full_name, 80) ??
         sanitizeText(u.user_metadata?.name, 80);
 
-      const fallbackTag = u.id.replace(/-/g, "").slice(0, 4).toUpperCase();
-      const displayName = rawName ?? `Learner #${fallbackTag}`;
+      const displayName = rawName ?? formatReadableNameFromEmail(u.email);
 
       const avatarUrl =
         sanitizeUrl(u.user_metadata?.avatar_url) ??
@@ -201,10 +316,9 @@ async function fetchRawLeaderboardDataset(): Promise<{
   }
 
   if (authUsers.length === 0) {
-    return { users: [], updatedAt: new Date().toISOString() };
+    return { users: [...DEMO_USERS], updatedAt: new Date().toISOString() };
   }
 
-  // 2. Fetch profiles, daily_activity, completed video counts, and courses in parallel
   const [profiles, activities, completedProgress, courses] = await Promise.all([
     fetchAllRows<{ id: string; timezone: string | null }>((from, to) =>
       admin.from("profiles").select("id, timezone").range(from, to)
@@ -243,7 +357,6 @@ async function fetchRawLeaderboardDataset(): Promise<{
     coursesCountByUser.set(c.user_id, (coursesCountByUser.get(c.user_id) ?? 0) + 1);
   }
 
-  // Precompute UTC reference cutoffs; per-user comparison uses their timezone's today
   const now = Date.now();
   const weekCutoffCache = new Map<string, string>();
   const monthCutoffCache = new Map<string, string>();
@@ -305,7 +418,7 @@ async function fetchRawLeaderboardDataset(): Promise<{
     }
   }
 
-  const users: RawLeaderboardUser[] = authUsers.map((u) => {
+  const realUsers: RawLeaderboardUser[] = authUsers.map((u) => {
     const tz = timezoneByUser.get(u.id) ?? "Asia/Kolkata";
     const agg = aggByUser.get(u.id);
     const allDates = agg?.allDates ?? new Set<string>();
@@ -332,14 +445,14 @@ async function fetchRawLeaderboardDataset(): Promise<{
   });
 
   return {
-    users,
+    users: [...realUsers, ...DEMO_USERS],
     updatedAt: new Date().toISOString(),
   };
 }
 
 const getCachedRawLeaderboard = unstable_cache(
   fetchRawLeaderboardDataset,
-  ["public-study-leaderboard-v1"],
+  ["public-study-leaderboard-v2"],
   { revalidate: 30, tags: ["leaderboard"] }
 );
 
@@ -388,7 +501,6 @@ export async function getPublicLeaderboard(options?: {
     return a.createdAt.localeCompare(b.createdAt);
   });
 
-  // Standard competition ranking on study seconds (equal study seconds share the same rank)
   let currentRank = 0;
   let prevSeconds: number | null = null;
   let totalStudySeconds = 0;

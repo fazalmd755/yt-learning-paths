@@ -4,12 +4,10 @@ import AddCourseForm from "@/components/AddCourseForm";
 import CourseLibrary from "@/components/CourseLibrary";
 import StreakCalendar from "@/components/StreakCalendar";
 import DashboardCertificates from "@/components/DashboardCertificates";
-import DashboardRankBanner from "@/components/DashboardRankBanner";
 import ProfileReminderBanner from "@/components/ProfileReminderBanner";
 import { computeProfileCompletion } from "@/lib/profile";
 import { ArrowRightIcon } from "@/components/Icons";
 import { getCourseSummaries } from "@/lib/data";
-import { getPublicLeaderboard } from "@/lib/leaderboard";
 import { createClient } from "@/lib/supabase/server";
 import { dateInTz, lastNDates } from "@/lib/utils";
 import { handleNewUserWelcome } from "@/lib/email";
@@ -38,7 +36,7 @@ export default async function DashboardPage({
   }
 
   // Single parallel batch for all dashboard data - avoids database waterfalls
-  const [{ data: profile }, courses, { data: allActivity }, { data: streakData }, leaderboard] =
+  const [{ data: profile }, courses, { data: allActivity }, { data: streakData }] =
     await Promise.all([
       supabase
         .from("profiles")
@@ -52,7 +50,6 @@ export default async function DashboardPage({
         .eq("user_id", user.id)
         .order("activity_date", { ascending: true }),
       supabase.rpc("current_streak"),
-      getPublicLeaderboard({ timeframe: "all", currentUserId: user.id }).catch(() => null),
     ]);
 
   const tz = profile?.timezone ?? "Asia/Kolkata";
@@ -198,9 +195,6 @@ export default async function DashboardPage({
           totalSecondsLearned={totalSecondsLearned}
         />
       </section>
-
-      {/* Public Study Rank & Leaderboard Bar */}
-      {leaderboard && <DashboardRankBanner leaderboard={leaderboard} />}
 
       {/* Compact Quick-Add Bar */}
       <section className="add-course-bar-wrap">
