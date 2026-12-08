@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRightIcon, CalendarIcon, CheckCircleIcon, SparklesIcon } from "./Icons";
-import ScheduleLessonModal from "./ScheduleLessonModal";
+import { ArrowRightIcon, CheckCircleIcon, SparklesIcon } from "./Icons";
 import { createClient } from "@/lib/supabase/client";
 
 declare global {
@@ -58,10 +56,7 @@ export default function Player({
   embeddable,
   initialStatus,
   nextHref,
-  videoTitle = "Lesson",
-  courseTitle = "Course",
 }: Props) {
-  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const mountRef = useRef<HTMLDivElement>(null);
   const videoWrapRef = useRef<HTMLDivElement>(null);
@@ -79,6 +74,21 @@ export default function Player({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showCompletionCard, setShowCompletionCard] = useState(false);
 
+  // Auto-hide controls & captions state
+  const [controlsVisible, setControlsVisible] = useState(true);
+  const hideControlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isScrubbingRef = useRef(false);
+  const lastPointerPosRef = useRef<{ x: number; y: number } | null>(null);
+  const lastInteractionWasKeyboardRef = useRef(false);
+  const surfacePointerTypeRef = useRef<string>("mouse");
+
+  const [captionsEnabled, setCaptionsEnabled] = useState(false);
+  const [captionNotice, setCaptionNotice] = useState<string | null>(null);
+  const desiredCaptionsRef = useRef<boolean | null>(null);
+  const lastCaptionTrackRef = useRef<Record<string, any> | null>(null);
+  const captionCheckTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const captionNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const triggerAiTutor = useCallback((action: "quiz" | "ask" | "summary", question?: string) => {
     if (typeof window !== "undefined") {
       window.dispatchEvent(
@@ -89,15 +99,10 @@ export default function Player({
     }
   }, []);
 
-  // Enhancements: Playback speed, autoplay next, shortcuts modal, schedule modal
+  // Playback speed preference
   const [speed, setSpeed] = useState(1);
-  const [autoplayNext, setAutoplayNext] = useState(false);
-  const autoplayNextRef = useRef(autoplayNext);
-  autoplayNextRef.current = autoplayNext;
-
-  const [autoplayCountdown, setAutoplayCountdown] = useState<number | null>(null);
-  const [showSchedule, setShowSchedule] = useState(false);
-  const [showShortcuts, setShowShortcuts] = useState(false);
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
 
   useEffect(() => {
     try {
@@ -105,15 +110,18 @@ export default function Player({
       if (savedSpeed && SPEEDS.includes(Number(savedSpeed))) {
         setSpeed(Number(savedSpeed));
       }
-      const savedAutoplay = localStorage.getItem("watchlify_autoplay_next") ?? localStorage.getItem("watchify_autoplay_next");
-      if (savedAutoplay !== null) {
-        setAutoplayNext(savedAutoplay === "true");
+      const savedCaptions = localStorage.getItem("watchlify_captions");
+      if (savedCaptions === "true") {
+        desiredCaptionsRef.current = true;
+      } else if (savedCaptions === "false") {
+        desiredCaptionsRef.current = false;
       }
     } catch {}
   }, []);
 
   const changeSpeed = useCallback((newSpeed: number) => {
     setSpeed(newSpeed);
+    speedRef.current = newSpeed;
     try {
       localStorage.setItem("watchlify_speed", String(newSpeed));
       localStorage.setItem("watchify_speed", String(newSpeed));
@@ -124,29 +132,145 @@ export default function Player({
     }
   }, []);
 
-  const toggleAutoplay = useCallback(() => {
-    setAutoplayNext((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem("watchlify_autoplay_next", String(next));
-        localStorage.setItem("watchify_autoplay_next", String(next));
-      } catch {}
-      return next;
-    });
+  const clearHideTimer = useCallback(() => {
+    if (hideControlsTimerRef.current) {
+      clearTimeout(hideControlsTimerRef.current);
+      hideControlsTimerRef.current = null;
+    }
   }, []);
 
-  // Countdown handler for autoplay next
+  const scheduleHideControls = useCallback(() => {
+    clearHideTimer();
+    if (!playingRef.current || isScrubbingRef.current) return;
+    hideControlsTimerRef.current = setTimeout(() => {
+      if (playingRef.current && !isScrubbingRef.current) {
+        setControlsVisible(false);
+      }
+    }, 2200);
+  }, [clearHideTimer]);
+
+  const revealControls = useCallback(() => {
+    setControlsVisible(true);
+    if (playingRef.current) {
+      scheduleHideControls();
+    } else {
+      clearHideTimer();
+    }
+  }, [clearHideTimer, scheduleHideControls]);
+
   useEffect(() => {
-    if (autoplayCountdown === null) return;
-    if (autoplayCountdown <= 0) {
-      if (nextHref) router.push(nextHref);
+    if (isPlaying) {
+      scheduleHideControls();
+    } else {
+      clearHideTimer();
+      setControlsVisible(true);
+    }
+  }, [isPlaying, scheduleHideControls, clearHideTimer]);
+
+  const startScrubbing = useCallback(() => {
+    isScrubbingRef.current = true;
+    clearHideTimer();
+    setControlsVisible(true);
+  }, [clearHideTimer]);
+
+  useEffect(() => {
+    const stopScrubbing = () => {
+      if (!isScrubbingRef.current) return;
+      isScrubbingRef.current = false;
+      if (playingRef.current) {
+        scheduleHideControls();
+      }
+    };
+    const onGlobalPointerDown = () => {
+      lastInteractionWasKeyboardRef.current = false;
+    };
+    window.addEventListener("pointerup", stopScrubbing);
+    window.addEventListener("pointercancel", stopScrubbing);
+    window.addEventListener("pointerdown", onGlobalPointerDown);
+    return () => {
+      window.removeEventListener("pointerup", stopScrubbing);
+      window.removeEventListener("pointercancel", stopScrubbing);
+      window.removeEventListener("pointerdown", onGlobalPointerDown);
+    };
+  }, [scheduleHideControls]);
+
+  const showTemporaryCaptionNotice = useCallback((msg: string) => {
+    setCaptionNotice(msg);
+    if (captionNoticeTimerRef.current) clearTimeout(captionNoticeTimerRef.current);
+    captionNoticeTimerRef.current = setTimeout(() => {
+      setCaptionNotice(null);
+    }, 2200);
+  }, []);
+
+  const getCaptionModule = (p: any): "captions" | "cc" | null => {
+    if (!p || typeof p.getOptions !== "function") return null;
+    const modules: string[] = p.getOptions() || [];
+    if (modules.includes("captions")) return "captions";
+    if (modules.includes("cc")) return "cc";
+    return null;
+  };
+
+  const isTrackActive = (track: any): boolean =>
+    Boolean(
+      track &&
+        typeof track === "object" &&
+        (track.languageCode || track.vss_id || track.name || Object.keys(track).length > 0)
+    );
+
+  const pickBestTrack = (tracklist: any[]): Record<string, any> | null => {
+    if (!Array.isArray(tracklist) || tracklist.length === 0) return null;
+    const last = lastCaptionTrackRef.current;
+    if (last) {
+      const match = tracklist.find(
+        (t) =>
+          (last.vss_id && t.vss_id === last.vss_id) ||
+          (last.languageCode && t.languageCode === last.languageCode)
+      );
+      if (match) return match;
+    }
+    return (
+      tracklist.find((t) => t.languageCode === "en" || t.languageCode?.startsWith("en")) ||
+      tracklist[0]
+    );
+  };
+
+  const syncCaptionsFromPlayer = useCallback((p: any) => {
+    const mod = getCaptionModule(p);
+    if (!mod) return;
+    const tracklist = p.getOption?.(mod, "tracklist");
+    const activeTrack = p.getOption?.(mod, "track");
+    const active = isTrackActive(activeTrack);
+    if (active) {
+      lastCaptionTrackRef.current = activeTrack;
+    }
+
+    if (desiredCaptionsRef.current === false) {
+      if (active) {
+        p.setOption?.(mod, "track", {});
+      }
+      p.unloadModule?.(mod);
+      setCaptionsEnabled(false);
       return;
     }
-    const timer = setTimeout(() => {
-      setAutoplayCountdown((prev) => (prev !== null ? prev - 1 : null));
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [autoplayCountdown, nextHref, router]);
+
+    if (desiredCaptionsRef.current === true) {
+      if (!active && Array.isArray(tracklist) && tracklist.length > 0) {
+        const best = pickBestTrack(tracklist);
+        if (best) {
+          p.setOption?.(mod, "track", best);
+          lastCaptionTrackRef.current = best;
+          setCaptionsEnabled(true);
+          return;
+        }
+      }
+      if (active) {
+        setCaptionsEnabled(true);
+        return;
+      }
+    }
+
+    setCaptionsEnabled(active);
+  }, []);
 
   const position = () => {
     const p = playerRef.current;
@@ -194,6 +318,88 @@ export default function Player({
     }
   }, [supabase, userId, videoId]);
 
+  const toggleCaptions = useCallback(() => {
+    const p = playerRef.current;
+    if (!p) return;
+
+    const nextEnabled = !captionsEnabled;
+    desiredCaptionsRef.current = nextEnabled;
+    setCaptionsEnabled(nextEnabled);
+    try {
+      localStorage.setItem("watchlify_captions", String(nextEnabled));
+    } catch {}
+
+    const mod = getCaptionModule(p) ?? "captions";
+    if (!nextEnabled) {
+      const currentTrack = p.getOption?.(mod, "track");
+      if (isTrackActive(currentTrack)) {
+        lastCaptionTrackRef.current = currentTrack;
+      }
+      p.setOption?.(mod, "track", {});
+      p.unloadModule?.(mod);
+      if (captionCheckTimerRef.current) clearTimeout(captionCheckTimerRef.current);
+      revealControls();
+      return;
+    }
+
+    p.loadModule?.("captions");
+    const tryActivate = (attempt: number) => {
+      if (desiredCaptionsRef.current !== true || !playerRef.current) return;
+      const activeMod = getCaptionModule(playerRef.current);
+      const list = activeMod ? playerRef.current.getOption?.(activeMod, "tracklist") : null;
+      if (activeMod && Array.isArray(list) && list.length > 0) {
+        const best = pickBestTrack(list);
+        if (best) {
+          playerRef.current.setOption?.(activeMod, "track", best);
+          lastCaptionTrackRef.current = best;
+          setCaptionsEnabled(true);
+        }
+        return;
+      }
+      if (attempt < 3) {
+        captionCheckTimerRef.current = setTimeout(() => tryActivate(attempt + 1), 350);
+        return;
+      }
+      const state =
+        typeof playerRef.current.getPlayerState === "function"
+          ? playerRef.current.getPlayerState()
+          : -1;
+      if ((state === 1 || state === 2) && (!activeMod || (Array.isArray(list) && list.length === 0))) {
+        desiredCaptionsRef.current = false;
+        setCaptionsEnabled(false);
+        try {
+          localStorage.setItem("watchlify_captions", "false");
+        } catch {}
+        showTemporaryCaptionNotice("No captions available for this video");
+      }
+    };
+
+    if (captionCheckTimerRef.current) clearTimeout(captionCheckTimerRef.current);
+    tryActivate(0);
+    revealControls();
+  }, [captionsEnabled, revealControls, showTemporaryCaptionNotice]);
+
+  const toggleCaptionsRef = useRef(toggleCaptions);
+  toggleCaptionsRef.current = toggleCaptions;
+  const revealControlsRef = useRef(revealControls);
+  revealControlsRef.current = revealControls;
+  const syncCaptionsRef = useRef(syncCaptionsFromPlayer);
+  syncCaptionsRef.current = syncCaptionsFromPlayer;
+
+  const toggleFullscreen = useCallback(() => {
+    const el = videoWrapRef.current;
+    if (!el) return;
+    if (!document.fullscreenElement) {
+      el.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+    revealControls();
+  }, [revealControls]);
+
+  const toggleFullscreenRef = useRef(toggleFullscreen);
+  toggleFullscreenRef.current = toggleFullscreen;
+
   useEffect(() => {
     if (!embeddable) return;
     let cancelled = false;
@@ -211,7 +417,11 @@ export default function Player({
         playerVars: { start: startAt, controls: 0, modestbranding: 1, rel: 0, playsinline: 1 },
         events: {
           onReady: (e: any) => {
-            const savedSpeed = Number(localStorage.getItem("watchify_speed") || "1");
+            const savedSpeed = Number(
+              localStorage.getItem("watchlify_speed") ||
+                localStorage.getItem("watchify_speed") ||
+                "1"
+            );
             if (savedSpeed && typeof e.target.setPlaybackRate === "function") {
               e.target.setPlaybackRate(savedSpeed);
             }
@@ -225,6 +435,14 @@ export default function Player({
             if (typeof e.target.isMuted === "function") {
               setIsMuted(Boolean(e.target.isMuted()));
             }
+            if (desiredCaptionsRef.current === true) {
+              e.target.loadModule?.("captions");
+            } else {
+              syncCaptionsRef.current(e.target);
+            }
+          },
+          onApiChange: (e: any) => {
+            syncCaptionsRef.current(e.target);
           },
           onStateChange: (e: any) => {
             const S = YT.PlayerState;
@@ -233,6 +451,11 @@ export default function Player({
               setIsPlaying(true);
               setIsPaused(false);
               lastTickRef.current = Date.now();
+              if (desiredCaptionsRef.current === true && !getCaptionModule(e.target)) {
+                e.target.loadModule?.("captions");
+              } else {
+                syncCaptionsRef.current(e.target);
+              }
               if (courseId) {
                 supabase
                   .from("user_courses")
@@ -252,9 +475,6 @@ export default function Player({
                 flush(true);
                 markComplete();
                 setShowCompletionCard(true);
-                if (autoplayNextRef.current && nextHref) {
-                  setAutoplayCountdown(5);
-                }
               }
             }
           },
@@ -263,7 +483,7 @@ export default function Player({
 
       interval = setInterval(() => {
         const p = playerRef.current;
-        if (p && typeof p.getCurrentTime === "function") {
+        if (!isScrubbingRef.current && p && typeof p.getCurrentTime === "function") {
           setCurrentTime(Math.floor(p.getCurrentTime() || 0));
         }
         if (!playingRef.current) return;
@@ -287,15 +507,24 @@ export default function Player({
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
-      const activeTag = (document.activeElement?.tagName || "").toLowerCase();
-      if (activeTag === "input" || activeTag === "textarea" || (document.activeElement as HTMLElement)?.isContentEditable) {
-        return;
+      if (e.key === "Tab" || e.code === "ArrowLeft" || e.code === "ArrowRight") {
+        lastInteractionWasKeyboardRef.current = true;
       }
 
-      if (e.key === "Escape") {
-        setAutoplayCountdown(null);
-        return;
+      const activeTag = (document.activeElement?.tagName || "").toLowerCase();
+      if (
+        activeTag === "input" ||
+        activeTag === "textarea" ||
+        (document.activeElement as HTMLElement)?.isContentEditable
+      ) {
+        if (activeTag === "input" && (document.activeElement as HTMLInputElement).type === "range" && e.code === "Space") {
+          // Allow Space to toggle play/pause even when seek/volume slider is focused
+        } else {
+          return;
+        }
       }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       const p = playerRef.current;
       if (!p || typeof p.getPlayerState !== "function") return;
@@ -308,29 +537,50 @@ export default function Player({
         } else {
           p.playVideo();
         }
+        revealControlsRef.current();
       } else if (e.code === "ArrowLeft" || e.key === "j" || e.key === "J") {
         e.preventDefault();
-        p.seekTo(Math.max(0, position() - 5), true);
+        const next = Math.max(0, position() - 5);
+        p.seekTo(next, true);
+        setCurrentTime(next);
+        revealControlsRef.current();
       } else if (e.code === "ArrowRight" || e.key === "l" || e.key === "L") {
         e.preventDefault();
-        p.seekTo(position() + 5, true);
+        const next = position() + 5;
+        p.seekTo(next, true);
+        setCurrentTime(next);
+        revealControlsRef.current();
       } else if (e.key === "m" || e.key === "M") {
         e.preventDefault();
         if (typeof p.isMuted === "function") {
-          if (p.isMuted()) p.unMute();
-          else p.mute();
+          if (p.isMuted()) {
+            p.unMute();
+            setIsMuted(false);
+          } else {
+            p.mute();
+            setIsMuted(true);
+          }
+          revealControlsRef.current();
         }
+      } else if (e.key === "c" || e.key === "C") {
+        e.preventDefault();
+        toggleCaptionsRef.current();
+      } else if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        toggleFullscreenRef.current();
       } else if (e.key === ">" || (e.shiftKey && e.key === ".")) {
         e.preventDefault();
-        const currentIndex = SPEEDS.indexOf(speed);
+        const currentIndex = SPEEDS.indexOf(speedRef.current);
         if (currentIndex < SPEEDS.length - 1) {
           changeSpeed(SPEEDS[currentIndex + 1]);
+          revealControlsRef.current();
         }
       } else if (e.key === "<" || (e.shiftKey && e.key === ",")) {
         e.preventDefault();
-        const currentIndex = SPEEDS.indexOf(speed);
+        const currentIndex = SPEEDS.indexOf(speedRef.current);
         if (currentIndex > 0) {
           changeSpeed(SPEEDS[currentIndex - 1]);
+          revealControlsRef.current();
         }
       }
     };
@@ -348,6 +598,9 @@ export default function Player({
     return () => {
       cancelled = true;
       if (interval) clearInterval(interval);
+      clearHideTimer();
+      if (captionCheckTimerRef.current) clearTimeout(captionCheckTimerRef.current);
+      if (captionNoticeTimerRef.current) clearTimeout(captionNoticeTimerRef.current);
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("pagehide", onHide);
       window.removeEventListener("keydown", onKeyDown);
@@ -365,7 +618,7 @@ export default function Player({
       playerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [embeddable, youtubeId, videoId, courseId, nextHref, changeSpeed]);
+  }, [embeddable, youtubeId, videoId, courseId, changeSpeed]);
 
   const formatClock = (sec: number) => {
     const s = Math.max(0, Math.floor(sec));
@@ -388,19 +641,12 @@ export default function Player({
     }
   }, [isPlaying]);
 
-  const seekBy = useCallback((delta: number) => {
-    const p = playerRef.current;
-    if (!p || typeof p.getCurrentTime !== "function") return;
-    const next = Math.max(0, Math.min(totalDuration || Infinity, (p.getCurrentTime() || 0) + delta));
-    p.seekTo?.(next, true);
-    setCurrentTime(Math.floor(next));
-  }, [totalDuration]);
-
   const handleSeekBar = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const next = Number(e.target.value);
     setCurrentTime(next);
     playerRef.current?.seekTo?.(next, true);
-  }, []);
+    revealControls();
+  }, [revealControls]);
 
   const toggleMute = useCallback(() => {
     const p = playerRef.current;
@@ -412,7 +658,8 @@ export default function Player({
       p.mute?.();
       setIsMuted(true);
     }
-  }, [isMuted]);
+    revealControls();
+  }, [isMuted, revealControls]);
 
   const handleVolumeChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const val = Number(e.target.value);
@@ -428,23 +675,15 @@ export default function Player({
         setIsMuted(false);
       }
     }
-  }, [isMuted]);
+    revealControls();
+  }, [isMuted, revealControls]);
 
   const cycleSpeed = useCallback(() => {
     const idx = SPEEDS.indexOf(speed);
     const next = SPEEDS[(idx + 1) % SPEEDS.length];
     changeSpeed(next);
-  }, [speed, changeSpeed]);
-
-  const toggleFullscreen = useCallback(() => {
-    const el = videoWrapRef.current;
-    if (!el) return;
-    if (!document.fullscreenElement) {
-      el.requestFullscreen?.().catch(() => {});
-    } else {
-      document.exitFullscreen?.().catch(() => {});
-    }
-  }, []);
+    revealControls();
+  }, [speed, changeSpeed, revealControls]);
 
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -452,61 +691,74 @@ export default function Player({
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
 
+  const showControls = !isPlaying || controlsVisible;
+
   return (
     <div className="player-container">
-      {/* Autoplay Countdown Overlay */}
-      {autoplayCountdown !== null && nextHref && (
-        <div className="autoplay-countdown-banner">
-          <div className="autoplay-countdown-info">
-            <span className="autoplay-spinner" />
-            <span>
-              Next lesson starting in <strong>{autoplayCountdown}s</strong>...
-            </span>
-          </div>
-          <div className="autoplay-countdown-buttons">
-            <button
-              type="button"
-              onClick={() => {
-                setAutoplayCountdown(null);
-                router.push(nextHref);
-              }}
-              className="autoplay-now-btn"
-            >
-              Play Now →
-            </button>
-            <button
-              type="button"
-              onClick={() => setAutoplayCountdown(null)}
-              className="autoplay-cancel-btn"
-            >
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
       {embeddable ? (
         <div
           ref={videoWrapRef}
-          className="relative group/player aspect-video w-full overflow-hidden rounded-xl bg-black select-none"
+          onMouseMove={(e) => {
+            const last = lastPointerPosRef.current;
+            if (last && Math.abs(e.clientX - last.x) < 2 && Math.abs(e.clientY - last.y) < 2) {
+              return;
+            }
+            lastPointerPosRef.current = { x: e.clientX, y: e.clientY };
+            revealControls();
+          }}
+          onMouseLeave={() => {
+            lastPointerPosRef.current = null;
+            if (playingRef.current && !isScrubbingRef.current) {
+              clearHideTimer();
+              setControlsVisible(false);
+            }
+          }}
+          onTouchStart={() => {
+            revealControls();
+          }}
+          className={`relative aspect-video w-full overflow-hidden rounded-xl bg-black select-none ${
+            isPlaying && !showControls ? "cursor-none" : ""
+          }`}
         >
           <div className="h-full w-full pointer-events-none" ref={mountRef} />
 
           {/* Click-to-play/pause invisible surface */}
           <button
             type="button"
-            onClick={togglePlay}
+            onPointerDown={(e) => {
+              surfacePointerTypeRef.current = e.pointerType || "mouse";
+            }}
+            onClick={() => {
+              if (surfacePointerTypeRef.current === "touch" && isPlaying && !showControls) {
+                revealControls();
+                return;
+              }
+              togglePlay();
+              revealControls();
+            }}
             aria-label={isPlaying ? "Pause video" : "Play video"}
-            className="absolute inset-0 z-10 cursor-pointer bg-transparent focus:outline-none"
+            className={`absolute inset-0 z-10 bg-transparent focus:outline-none ${
+              isPlaying && !showControls ? "cursor-none" : "cursor-pointer"
+            }`}
           />
+
+          {/* Transient Captions Availability Notice */}
+          {captionNotice && (
+            <div className="pointer-events-none absolute right-3 top-3 z-30 rounded-lg border border-white/15 bg-black/80 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md shadow-lg">
+              {captionNotice}
+            </div>
+          )}
 
           {/* Center Play Indicator when paused */}
           {!isPlaying && (
             <button
               type="button"
-              onClick={togglePlay}
+              onClick={() => {
+                togglePlay();
+                revealControls();
+              }}
               aria-label="Play video"
-              className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 flex h-14 w-14 items-center justify-center rounded-full bg-black/70 text-white border border-white/20 backdrop-blur-md shadow-xl transition hover:scale-110 hover:bg-emerald-500 hover:text-zinc-950 cursor-pointer"
+              className="absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 flex h-14 w-14 items-center justify-center rounded-full bg-black/70 text-white border border-white/20 backdrop-blur-md shadow-xl transition hover:scale-110 hover:bg-emerald-500 hover:text-zinc-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 cursor-pointer"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" className="ml-0.5">
                 <polygon points="6 4 20 12 6 20 6 4" />
@@ -514,10 +766,21 @@ export default function Player({
             </button>
           )}
 
-          {/* SyncStudy-Style Bottom Overlay Control Bar */}
+          {/* Auto-hiding Bottom Overlay Control Bar */}
           <div
-            className={`absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/95 via-black/70 to-transparent pt-8 pb-2.5 px-3 transition-opacity duration-200 ${
-              isPlaying ? "opacity-0 group-hover/player:opacity-100 focus-within:opacity-100" : "opacity-100"
+            onPointerDown={() => {
+              lastInteractionWasKeyboardRef.current = false;
+              revealControls();
+            }}
+            onFocusCapture={() => {
+              if (lastInteractionWasKeyboardRef.current) {
+                revealControls();
+              }
+            }}
+            className={`absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/90 via-black/55 to-transparent pt-6 pb-2.5 px-3 transition-all duration-200 ${
+              showControls
+                ? "opacity-100 translate-y-0 pointer-events-auto"
+                : "opacity-0 translate-y-1 pointer-events-none"
             }`}
           >
             {/* Emerald Seek Bar */}
@@ -527,21 +790,26 @@ export default function Player({
                 min={0}
                 max={Math.max(1, totalDuration)}
                 value={Math.min(currentTime, Math.max(1, totalDuration))}
+                onPointerDown={startScrubbing}
+                onTouchStart={startScrubbing}
                 onChange={handleSeekBar}
                 aria-label="Seek video"
-                className="w-full h-1 cursor-pointer accent-emerald-500 rounded-full bg-white/25"
+                className="w-full h-1 hover:h-1.5 transition-[height] cursor-pointer accent-emerald-500 rounded-full bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80"
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 text-white">
-              {/* Left Controls: Play, -10s, +10s, Volume, Time */}
-              <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <div className="flex items-center justify-between gap-2 text-white">
+              {/* Left Controls: Play, Volume, Time */}
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <button
                   type="button"
-                  onClick={togglePlay}
+                  onClick={() => {
+                    togglePlay();
+                    revealControls();
+                  }}
                   title={isPlaying ? "Pause (K)" : "Play (K)"}
                   aria-label={isPlaying ? "Pause" : "Play"}
-                  className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-white/15 transition cursor-pointer"
+                  className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80 transition cursor-pointer"
                 >
                   {isPlaying ? (
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -555,31 +823,13 @@ export default function Player({
                   )}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => seekBy(-10)}
-                  title="Rewind 10s"
-                  className="rounded-md px-1.5 py-1 text-[11px] font-bold text-white/90 hover:bg-white/15 hover:text-white transition cursor-pointer"
-                >
-                  ↺ -10s
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => seekBy(10)}
-                  title="Forward 10s"
-                  className="rounded-md px-1.5 py-1 text-[11px] font-bold text-white/90 hover:bg-white/15 hover:text-white transition cursor-pointer"
-                >
-                  +10s ↻
-                </button>
-
-                <div className="hidden sm:flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={toggleMute}
                     title={isMuted ? "Unmute (M)" : "Mute (M)"}
                     aria-label={isMuted ? "Unmute" : "Mute"}
-                    className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-white/15 transition cursor-pointer"
+                    className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80 transition cursor-pointer"
                   >
                     {isMuted || volume === 0 ? (
                       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -600,9 +850,11 @@ export default function Player({
                     min={0}
                     max={100}
                     value={isMuted ? 0 : volume}
+                    onPointerDown={startScrubbing}
+                    onTouchStart={startScrubbing}
                     onChange={handleVolumeChange}
                     aria-label="Volume"
-                    className="w-16 h-1 cursor-pointer accent-emerald-500 rounded-full bg-white/30"
+                    className="hidden sm:block w-16 h-1 cursor-pointer accent-emerald-500 rounded-full bg-white/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80"
                   />
                 </div>
 
@@ -611,7 +863,7 @@ export default function Player({
                 </span>
               </div>
 
-              {/* Right Controls: Complete, Speed, Auto, Schedule, Keys, Next, Fullscreen */}
+              {/* Right Controls: Complete, Speed, Captions (CC), Fullscreen */}
               <div className="flex items-center gap-1 sm:gap-1.5">
                 {status === "completed" ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 px-2 py-0.5 text-[10.5px] font-bold text-emerald-300">
@@ -621,9 +873,9 @@ export default function Player({
                   <button
                     type="button"
                     onClick={markComplete}
-                    className="rounded-full bg-white/15 hover:bg-emerald-500 hover:text-zinc-950 px-2.5 py-0.5 text-[10.5px] font-bold text-white transition cursor-pointer"
+                    className="rounded-full bg-white/15 hover:bg-emerald-500 hover:text-zinc-950 px-2.5 py-0.5 text-[10.5px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80 transition cursor-pointer"
                   >
-                    ✓ Complete
+                    Mark complete
                   </button>
                 )}
 
@@ -631,68 +883,56 @@ export default function Player({
                   type="button"
                   onClick={cycleSpeed}
                   title="Playback speed (click to cycle)"
-                  className="rounded-md px-1.5 py-1 font-mono text-[11px] font-bold text-white/90 hover:bg-white/15 transition cursor-pointer"
+                  aria-label={`Playback speed ${speed}x`}
+                  className="rounded-md px-1.5 py-1 font-mono text-[11px] font-bold text-white/90 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80 transition cursor-pointer"
                 >
                   {speed}×
                 </button>
 
                 <button
                   type="button"
-                  onClick={toggleAutoplay}
-                  title={autoplayNext ? "Autoplay next is ON" : "Autoplay next is OFF"}
-                  className={`rounded-md px-1.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-                    autoplayNext
-                      ? "bg-emerald-500/25 text-emerald-300 border border-emerald-400/40"
-                      : "text-white/75 hover:bg-white/15 hover:text-white"
+                  onClick={toggleCaptions}
+                  aria-pressed={captionsEnabled}
+                  title={captionsEnabled ? "Turn off captions (C)" : "Turn on captions (C)"}
+                  aria-label={captionsEnabled ? "Turn off captions" : "Turn on captions"}
+                  className={`relative flex h-7 w-7 items-center justify-center rounded-md border transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80 ${
+                    captionsEnabled
+                      ? "border-emerald-400/40 bg-emerald-500/25 text-emerald-300"
+                      : "border-transparent text-white/80 hover:bg-white/15 hover:text-white"
                   }`}
                 >
-                  Auto
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2.5" />
+                    <path d="M10 10.2a2.1 2.1 0 0 0-3.5 1.8 2.1 2.1 0 0 0 3.5 1.8" />
+                    <path d="M17.5 10.2a2.1 2.1 0 0 0-3.5 1.8 2.1 2.1 0 0 0 3.5 1.8" />
+                  </svg>
+                  {captionsEnabled && (
+                    <span className="absolute bottom-0.5 left-1.5 right-1.5 h-0.5 rounded-full bg-emerald-400" />
+                  )}
                 </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowSchedule(true)}
-                  title="Schedule lesson"
-                  aria-label="Schedule lesson"
-                  className="hidden sm:flex h-7 w-7 items-center justify-center rounded-md text-white/80 hover:bg-white/15 hover:text-white transition cursor-pointer"
-                >
-                  <CalendarIcon size={13} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowShortcuts(true)}
-                  title="Keyboard shortcuts"
-                  aria-label="Keyboard shortcuts"
-                  className="flex h-7 w-7 items-center justify-center rounded-md text-white/80 hover:bg-white/15 hover:text-white transition cursor-pointer text-xs font-bold"
-                >
-                  ?
-                </button>
-
-                {nextHref && (
-                  <Link
-                    href={nextHref}
-                    title="Next lesson"
-                    aria-label="Next lesson"
-                    className="flex h-7 w-7 items-center justify-center rounded-md text-white/85 hover:bg-white/15 hover:text-white transition"
-                  >
-                    <ArrowRightIcon size={14} />
-                  </Link>
-                )}
 
                 <button
                   type="button"
                   onClick={toggleFullscreen}
-                  title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                  title={isFullscreen ? "Exit fullscreen (F)" : "Fullscreen (F)"}
                   aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                  className="flex h-7 w-7 items-center justify-center rounded-md text-white/85 hover:bg-white/15 hover:text-white transition cursor-pointer"
+                  className="flex h-7 w-7 items-center justify-center rounded-md text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80 transition cursor-pointer"
                 >
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M8 3H5a2 2 0 0 0-2 2v3" />
-                    <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
-                    <path d="M3 16v3a2 2 0 0 0 2 2h3" />
-                    <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
-                  </svg>
+                  {isFullscreen ? (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+                      <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+                      <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+                      <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+                    </svg>
+                  ) : (
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+                      <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+                      <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+                      <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+                    </svg>
+                  )}
                 </button>
               </div>
             </div>
@@ -788,86 +1028,19 @@ export default function Player({
               <button
                 type="button"
                 onClick={() => setShowCompletionCard(false)}
-                className="text-neutral-400 hover:text-neutral-600 dark:hover:text-white p-1 text-xs"
+                className="text-neutral-400 hover:text-neutral-600 dark:hover:text-white p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/80 transition"
                 title="Dismiss"
+                aria-label="Dismiss"
               >
-                ✕
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             </div>
           </div>
         </div>
       )}
-
-      {/* Keyboard Shortcuts Modal */}
-      {showShortcuts && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setShowShortcuts(false)}
-        >
-          <div
-            className="w-full max-w-sm rounded-2xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-zinc-900 p-5 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-neutral-200 dark:border-white/10 pb-3">
-              <h3 className="text-sm font-semibold text-neutral-900 dark:text-zinc-100 flex items-center gap-2">
-                <span>⌨️</span> Keyboard Shortcuts
-              </h3>
-              <button
-                type="button"
-                onClick={() => setShowShortcuts(false)}
-                className="text-sm text-neutral-400 hover:text-neutral-900 dark:text-zinc-400 dark:hover:text-white"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="mt-4 space-y-2.5 text-xs text-neutral-700 dark:text-zinc-300">
-              <div className="flex items-center justify-between">
-                <span>Play / Pause</span>
-                <span className="rounded-lg bg-neutral-100 dark:bg-zinc-800 px-2 py-0.5 font-mono text-neutral-800 dark:text-zinc-200 border border-neutral-200 dark:border-white/5">Space / K</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Rewind 5 seconds</span>
-                <span className="rounded-lg bg-neutral-100 dark:bg-zinc-800 px-2 py-0.5 font-mono text-neutral-800 dark:text-zinc-200 border border-neutral-200 dark:border-white/5">← / J</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Forward 5 seconds</span>
-                <span className="rounded-lg bg-neutral-100 dark:bg-zinc-800 px-2 py-0.5 font-mono text-neutral-800 dark:text-zinc-200 border border-neutral-200 dark:border-white/5">→ / L</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Mute / Unmute</span>
-                <span className="rounded-lg bg-neutral-100 dark:bg-zinc-800 px-2 py-0.5 font-mono text-neutral-800 dark:text-zinc-200 border border-neutral-200 dark:border-white/5">M</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Speed Up / Slow Down</span>
-                <span className="rounded-lg bg-neutral-100 dark:bg-zinc-800 px-2 py-0.5 font-mono text-neutral-800 dark:text-zinc-200 border border-neutral-200 dark:border-white/5">&gt; / &lt;</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span>Cancel Autoplay / Close</span>
-                <span className="rounded-lg bg-neutral-100 dark:bg-zinc-800 px-2 py-0.5 font-mono text-neutral-800 dark:text-zinc-200 border border-neutral-200 dark:border-white/5">Esc</span>
-              </div>
-            </div>
-            <div className="mt-5 text-center">
-              <button
-                type="button"
-                onClick={() => setShowShortcuts(false)}
-                className="w-full rounded-lg bg-white/10 py-1.5 text-xs font-medium text-white hover:bg-white/20 transition"
-              >
-                Got it
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Schedule Lesson Modal */}
-      <ScheduleLessonModal
-        isOpen={showSchedule}
-        onClose={() => setShowSchedule(false)}
-        userId={userId}
-        videoTitle={videoTitle}
-        watchUrl={typeof window !== "undefined" ? window.location.pathname : `/watch/${courseId}/${videoId}`}
-        courseTitle={courseTitle}
-      />
     </div>
   );
 }
