@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { updateDailyGoal } from "@/app/dashboard/actions";
-import { TargetIcon } from "@/components/Icons";
+import { ArrowRightIcon, CheckIcon, CloseIcon, SparklesIcon, TargetIcon } from "@/components/Icons";
 
 type Props = {
   email: string;
@@ -163,8 +163,21 @@ export default function SiteHeader({
       }
     }
 
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setSearchOpen(false);
+        setNotificationsOpen(false);
+        setGoalOpen(false);
+        setProfileOpen(false);
+      }
+    }
+
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [searchOpen, notificationsOpen, goalOpen, profileOpen]);
 
   const handleGoalUpdate = (minutes: number) => {
@@ -206,7 +219,7 @@ export default function SiteHeader({
               }}
             />
             <button type="button" onClick={() => setSearchOpen(false)} aria-label="Close search">
-              ✕
+              <CloseIcon size={14} />
             </button>
           </form>
         )}
@@ -253,7 +266,7 @@ export default function SiteHeader({
             </div>
             <div className="notification-item">
               <span className={`notification-icon ${goalReached ? "notification-icon-done" : ""}`}>
-                {goalReached ? "✓" : "✦"}
+                {goalReached ? <CheckIcon size={13} /> : <SparklesIcon size={13} />}
               </span>
               <div>
                 <strong>
@@ -271,7 +284,8 @@ export default function SiteHeader({
                 {remindersEnabled ? "Daily email reminders are on" : "Daily email reminders are off"}
               </span>
               <Link href="/settings" onClick={() => setNotificationsOpen(false)}>
-                View settings <span aria-hidden="true">→</span>
+                <span>View settings</span>
+                <ArrowRightIcon size={12} className="inline-block ml-1" />
               </Link>
             </div>
           </div>

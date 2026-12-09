@@ -40,21 +40,21 @@ const TIMEFRAME_OPTIONS: Array<{
   { id: "week", label: "This Week", hint: "Last 7 days" },
 ];
 
-const AVATAR_GRADIENTS = [
-  "from-emerald-500 to-teal-600",
-  "from-sky-500 to-cyan-600",
-  "from-amber-500 to-orange-600",
-  "from-violet-500 to-purple-600",
-  "from-rose-500 to-pink-600",
-  "from-indigo-500 to-blue-600",
+const AVATAR_SWATCHES = [
+  "bg-emerald-700",
+  "bg-teal-700",
+  "bg-amber-700",
+  "bg-sky-700",
+  "bg-rose-700",
+  "bg-stone-700",
 ];
 
-function getAvatarGradient(seed: string): string {
+function getAvatarSwatch(seed: string): string {
   let hash = 0;
   for (let i = 0; i < seed.length; i += 1) {
     hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
   }
-  return AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length];
+  return AVATAR_SWATCHES[hash % AVATAR_SWATCHES.length];
 }
 
 function getTierBadgeClass(tone: RankTier["tone"]): string {
@@ -112,14 +112,14 @@ function LearnerAvatar({
 
   const initial =
     entry.displayName.replace(/^Learner #/i, "").trim().charAt(0).toUpperCase() || "L";
-  const gradient = getAvatarGradient(entry.memberCode + entry.displayName);
+  const swatch = getAvatarSwatch(entry.memberCode + entry.displayName);
 
   return (
     <div
       className={cn(
         sizeClass,
-        "rounded-full bg-gradient-to-br flex items-center justify-center font-bold text-white shrink-0 shadow-xs ring-1 ring-black/5 dark:ring-white/15",
-        gradient
+        "rounded-full flex items-center justify-center font-bold text-white shrink-0 shadow-xs ring-1 ring-black/5 dark:ring-white/15",
+        swatch
       )}
       aria-hidden="true"
     >
@@ -279,7 +279,7 @@ export default function LeaderboardView({
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
               <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Public Study Rankings · Open to Everyone</span>
             </div>
@@ -340,7 +340,7 @@ export default function LeaderboardView({
         {/* Community KPI Strip */}
         <div className="relative z-10 mt-6 pt-5 border-t border-neutral-200/80 dark:border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-neutral-50/80 dark:bg-white/[0.03] p-3.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
               <Users size={13} className="text-emerald-600 dark:text-emerald-400" />
               <span>Public Board</span>
             </div>
@@ -350,8 +350,8 @@ export default function LeaderboardView({
           </div>
 
           <div className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-neutral-50/80 dark:bg-white/[0.03] p-3.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
-              <Clock size={13} className="text-sky-600 dark:text-sky-400" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+              <Clock size={13} className="text-emerald-600 dark:text-emerald-400" />
               <span>Community Study</span>
             </div>
             <div className="mt-1 font-mono text-xl font-extrabold text-neutral-900 dark:text-white tabular-nums">
@@ -360,8 +360,8 @@ export default function LeaderboardView({
           </div>
 
           <div className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-neutral-50/80 dark:bg-white/[0.03] p-3.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
-              <Sparkles size={13} className="text-violet-600 dark:text-violet-400" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+              <Sparkles size={13} className="text-emerald-600 dark:text-emerald-400" />
               <span>Active Studiers</span>
             </div>
             <div className="mt-1 font-mono text-xl font-extrabold text-neutral-900 dark:text-white tabular-nums">
@@ -370,7 +370,7 @@ export default function LeaderboardView({
           </div>
 
           <div className="rounded-2xl border border-neutral-200/80 dark:border-white/[0.08] bg-neutral-50/80 dark:bg-white/[0.03] p-3.5">
-            <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
               <Flame size={13} className="text-amber-500" />
               <span>Top Streak</span>
             </div>
@@ -394,7 +394,7 @@ export default function LeaderboardView({
                 </span>
                 <span
                   className={cn(
-                    "rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+                    "rounded-full border px-2 py-0.5 text-xs font-bold uppercase tracking-wide",
                     getTierBadgeClass(data.currentUserEntry.rankTier.tone)
                   )}
                 >
@@ -434,7 +434,7 @@ export default function LeaderboardView({
                 Locate My Row ↓
               </button>
             ) : (
-              <span className="rounded-full border border-neutral-300/80 dark:border-white/15 bg-white/70 dark:bg-white/[0.06] px-3 py-1.5 text-[11px] font-semibold text-neutral-700 dark:text-zinc-300">
+              <span className="rounded-full border border-neutral-300/80 dark:border-white/15 bg-white/70 dark:bg-white/[0.06] px-3 py-1.5 text-xs font-semibold text-neutral-700 dark:text-zinc-300">
                 Visible only to you (Outside Top {data.publicLimit})
               </span>
             )}
@@ -511,7 +511,7 @@ export default function LeaderboardView({
                       <RankBadge rank={entry.rank} />
                       <span
                         className={cn(
-                          "rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider",
+                          "rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider",
                           getTierBadgeClass(entry.rankTier.tone)
                         )}
                       >
@@ -527,7 +527,7 @@ export default function LeaderboardView({
                             {entry.displayName}
                           </h3>
                           {entry.isCurrentUser && (
-                            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                            <span className="rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
                               You
                             </span>
                           )}
@@ -541,18 +541,18 @@ export default function LeaderboardView({
 
                   <div className="mt-5 pt-4 border-t border-neutral-200/70 dark:border-white/10 flex items-end justify-between gap-3">
                     <div>
-                      <div className="text-[10.5px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+                      <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
                         Study Time
                       </div>
                       <div className="font-mono text-2xl font-extrabold text-neutral-900 dark:text-white tabular-nums leading-tight">
                         {formatHoursHeadline(entry.totalSeconds)}
                       </div>
-                      <div className="text-[11px] font-mono text-neutral-500 dark:text-zinc-400">
+                      <div className="text-xs font-mono text-neutral-500 dark:text-zinc-400">
                         {formatDuration(entry.totalSeconds)} exact
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-end gap-1 text-[11px] text-neutral-600 dark:text-zinc-400">
+                    <div className="flex flex-col items-end gap-1 text-xs text-neutral-600 dark:text-zinc-400">
                       <span className="inline-flex items-center gap-1 font-semibold text-amber-600 dark:text-amber-400">
                         <Flame size={12} /> {entry.currentStreak}d streak
                       </span>
@@ -654,7 +654,7 @@ export default function LeaderboardView({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-neutral-200/80 dark:border-white/10 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
+                <tr className="border-b border-neutral-200/80 dark:border-white/10 text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-zinc-400">
                   <th className="py-3 pl-2 pr-3 w-20">Rank</th>
                   <th className="py-3 px-3">Learner</th>
                   <th className="py-3 px-3">Study Time</th>
@@ -696,13 +696,13 @@ export default function LeaderboardView({
                                 {entry.displayName}
                               </span>
                               {entry.isCurrentUser && (
-                                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                                <span className="rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                                   You
                                 </span>
                               )}
                               <span
                                 className={cn(
-                                  "hidden sm:inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold",
+                                  "hidden sm:inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold",
                                   getTierBadgeClass(entry.rankTier.tone)
                                 )}
                               >
@@ -710,7 +710,7 @@ export default function LeaderboardView({
                               </span>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-neutral-500 dark:text-zinc-400 mt-0.5">
+                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-neutral-500 dark:text-zinc-400 mt-0.5">
                               {entry.learningFocus ? (
                                 <span className="truncate max-w-[200px]">
                                   {entry.learningFocus}
@@ -725,7 +725,7 @@ export default function LeaderboardView({
                                 </span>
                               )}
                               <span className="sm:hidden inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium">
-                                • 🔥 {entry.currentStreak}d
+                                <Flame size={11} /> {entry.currentStreak}d
                               </span>
                               {entry.isCurrentUser && !entry.hasCustomName && (
                                 <Link
@@ -753,7 +753,7 @@ export default function LeaderboardView({
                           >
                             {formatHoursHeadline(entry.totalSeconds)}
                           </span>
-                          <span className="font-mono text-[11px] text-neutral-500 dark:text-zinc-400 hidden sm:inline tabular-nums">
+                          <span className="font-mono text-xs text-neutral-500 dark:text-zinc-400 hidden sm:inline tabular-nums">
                             {entry.totalSeconds > 0 ? formatDuration(entry.totalSeconds) : "0m"}
                           </span>
                         </div>
@@ -825,7 +825,7 @@ export default function LeaderboardView({
         )}
 
         {/* Footnote on fair tracking */}
-        <div className="pt-3 border-t border-neutral-200/70 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-500 dark:text-zinc-400">
+        <div className="pt-3 border-t border-neutral-200/70 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-zinc-400">
           <span>
             Only the Top {data.publicLimit} learners appear publicly. Other users see their own rank
             privately inside their account.

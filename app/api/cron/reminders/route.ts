@@ -87,7 +87,7 @@ export async function GET(req: Request) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Watchlify Study Reminder</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #0b0d11; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f8fafc;">
+<body style="margin: 0; padding: 0; background-color: #0b0d11; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #f8fafc;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #0b0d11; padding: 48px 16px;">
     <tr>
       <td align="center">

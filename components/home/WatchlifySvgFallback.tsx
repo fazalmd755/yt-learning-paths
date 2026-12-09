@@ -5,7 +5,7 @@ import React from "react";
 export default function WatchlifySvgFallback() {
   return (
     <div
-      className="fixed inset-0 z-[1] flex items-center justify-center lg:justify-end lg:pr-[10vw] pointer-events-none select-none opacity-85"
+      className="hidden md:flex fixed inset-0 z-[1] items-center justify-center lg:justify-end lg:pr-[10vw] pointer-events-none select-none opacity-85"
       aria-hidden="true"
     >
       <svg

@@ -1,13 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 const DISMISS_KEY = "watchlify_mobile_desktop_tip_dismissed";
+const WORKSPACE_PREFIXES = ["/watch", "/courses", "/learning-paths", "/study-hubs/"];
 
 export default function MobileDesktopTip() {
+  const pathname = usePathname() || "/";
   const [visible, setVisible] = useState(false);
 
+  const isWorkspaceRoute = WORKSPACE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
   useEffect(() => {
+    if (!isWorkspaceRoute) {
+      setVisible(false);
+      return;
+    }
+
     try {
       if (sessionStorage.getItem(DISMISS_KEY) === "1") return;
     } catch {
@@ -20,7 +30,7 @@ export default function MobileDesktopTip() {
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
-  }, []);
+  }, [isWorkspaceRoute]);
 
   const dismiss = () => {
     setVisible(false);
@@ -63,7 +73,7 @@ export default function MobileDesktopTip() {
           <p className="text-xs font-semibold text-neutral-900 dark:text-zinc-100 leading-snug">
             Best on Laptop or Computer
           </p>
-          <p className="mt-0.5 text-[11px] text-neutral-600 dark:text-zinc-400 leading-snug">
+          <p className="mt-0.5 text-xs text-neutral-600 dark:text-zinc-400 leading-snug">
             Open on desktop for side-by-side video, notes &amp; full workspace.
           </p>
         </div>

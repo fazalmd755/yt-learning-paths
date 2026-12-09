@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { removeCourse } from "@/app/dashboard/actions";
-import { ArrowRightIcon, PlayIcon, SearchIcon } from "@/components/Icons";
+import { ArrowRightIcon, CheckIcon, CloseIcon, PlayIcon, SearchIcon } from "@/components/Icons";
 import type { CourseSummary } from "@/lib/data";
 import { formatDuration } from "@/lib/utils";
 import ProgressBar from "./ProgressBar";
@@ -93,7 +93,7 @@ export default function CourseLibrary({
             />
             {query && (
               <button type="button" onClick={() => setQuery("")} aria-label="Clear search">
-                ×
+                <CloseIcon size={13} />
               </button>
             )}
           </label>
@@ -103,20 +103,34 @@ export default function CourseLibrary({
             <button
               type="button"
               onClick={() => setViewMode("grid")}
+              aria-pressed={viewMode === "grid"}
               className={`view-mode-btn ${viewMode === "grid" ? "active" : ""}`}
               title="Grid view"
               aria-label="Grid view"
             >
-              ⊞
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
             </button>
             <button
               type="button"
               onClick={() => setViewMode("list")}
+              aria-pressed={viewMode === "list"}
               className={`view-mode-btn ${viewMode === "list" ? "active" : ""}`}
               title="Compact list view"
               aria-label="Compact list view"
             >
-              ☰
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <circle cx="4" cy="6" r="1" fill="currentColor" />
+                <circle cx="4" cy="12" r="1" fill="currentColor" />
+                <circle cx="4" cy="18" r="1" fill="currentColor" />
+              </svg>
             </button>
           </div>
         </div>
@@ -155,7 +169,7 @@ export default function CourseLibrary({
                       </div>
                     )}
                     <span className={`course-list-status ${complete ? "done" : ""}`}>
-                      {complete ? "✓" : `${pct}%`}
+                      {complete ? <CheckIcon size={12} /> : `${pct}%`}
                     </span>
                   </div>
 
@@ -197,7 +211,7 @@ export default function CourseLibrary({
                     title={`Remove ${course.title}`}
                     aria-label={`Remove ${course.title}`}
                   >
-                    ×
+                    <CloseIcon size={14} />
                   </button>
                 </form>
               </div>

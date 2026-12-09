@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ArrowRightIcon, CheckIcon, CloseIcon, PlayIcon, SparklesIcon } from "@/components/Icons";
 import { createClient } from "@/lib/supabase/client";
 import type { CourseSummary } from "@/lib/data";
 
@@ -193,13 +194,47 @@ export default function StudyPlanner({
         </div>
 
         <div className="planner-task-list">
-          {dailyTasks.length === 0 ? <div className="planner-empty"><span>✳</span><strong>Your day is open</strong><p>Add a study session below or continue one of your courses.</p></div> : dailyTasks.map((task) => (
-            <article className={`planner-task ${task.is_completed ? "planner-task-done" : ""}`} key={task.id}>
-              <button type="button" aria-label={task.is_completed ? `Reopen ${task.title}` : `Complete ${task.title}`} className={`planner-task-check ${task.is_completed ? "checked" : ""}`} disabled={savingTask === task.id} onClick={() => toggleTask(task)}>{task.is_completed ? "✓" : ""}</button>
-              <div className="planner-task-copy"><div className="planner-task-meta">{task.start_time && <span>{task.start_time.slice(0, 5)}</span>}{task.subject && <span>{task.subject}</span>}</div><h3>{task.title}</h3>{task.details && <p>{task.details}</p>}</div>
-              <button type="button" className="planner-task-delete" aria-label={`Delete ${task.title}`} disabled={savingTask === task.id} onClick={() => deleteTask(task.id)}>×</button>
-            </article>
-          ))}
+          {dailyTasks.length === 0 ? (
+            <div className="planner-empty">
+              <span aria-hidden="true">
+                <SparklesIcon size={20} />
+              </span>
+              <strong>Your day is open</strong>
+              <p>Add a study session below or continue one of your courses.</p>
+            </div>
+          ) : (
+            dailyTasks.map((task) => (
+              <article className={`planner-task ${task.is_completed ? "planner-task-done" : ""}`} key={task.id}>
+                <button
+                  type="button"
+                  aria-label={task.is_completed ? `Reopen ${task.title}` : `Complete ${task.title}`}
+                  aria-pressed={task.is_completed}
+                  className={`planner-task-check ${task.is_completed ? "checked" : ""}`}
+                  disabled={savingTask === task.id}
+                  onClick={() => toggleTask(task)}
+                >
+                  {task.is_completed ? <CheckIcon size={12} /> : null}
+                </button>
+                <div className="planner-task-copy">
+                  <div className="planner-task-meta">
+                    {task.start_time && <span>{task.start_time.slice(0, 5)}</span>}
+                    {task.subject && <span>{task.subject}</span>}
+                  </div>
+                  <h3>{task.title}</h3>
+                  {task.details && <p>{task.details}</p>}
+                </div>
+                <button
+                  type="button"
+                  className="planner-task-delete"
+                  aria-label={`Delete ${task.title}`}
+                  disabled={savingTask === task.id}
+                  onClick={() => deleteTask(task.id)}
+                >
+                  <CloseIcon size={14} />
+                </button>
+              </article>
+            ))
+          )}
         </div>
 
         <form className="planner-add-form" onSubmit={addTask}>
@@ -210,19 +245,39 @@ export default function StudyPlanner({
             <label>Start time<input type="time" value={startTime} onChange={(event) => setStartTime(event.target.value)} /></label>
             <label>Notes<input value={details} onChange={(event) => setDetails(event.target.value)} placeholder="What do you want to cover?" maxLength={500} /></label>
           </div>
-          <div className="planner-add-footer"><span>45 min estimated per task · Edit or remove anytime</span><button type="submit" disabled={saving}>{saving ? "Saving..." : <>Add to my plan <span aria-hidden="true">+</span></>}</button></div>
-          {message && <p className="inline-feedback" role="status">{message}</p>}
+          <div className="planner-add-footer"><span>45 min estimated per task · Edit or remove anytime</span><button type="submit" disabled={saving}>{saving ? "Saving…" : <>Add to my plan <span aria-hidden="true">+</span></>}</button></div>
+          {message && <p className="inline-feedback" role="status" aria-live="polite">{message}</p>}
         </form>
       </section>
 
       <aside className="planner-sidebar">
-        <div className="planner-focus-card"><span className="card-kicker">A GENTLE REMINDER</span><span className="planner-focus-icon">✦</span><h3>One session at a time.</h3><p>Your plan is yours. A small, realistic session is better than a perfect plan you cannot follow.</p><div className="planner-focus-foot">YOUR STUDY SPACE · PRIVATE BY DEFAULT</div></div>
-        <div className="planner-courses-card"><div className="panel-heading"><div><span className="card-kicker">KEEP YOUR MOMENTUM</span><h2>Continue a course</h2></div></div>
-          {courses.length === 0 ? <p className="planner-no-courses">Add a YouTube playlist to your dashboard to see it here.</p> : courses.slice(0, 4).map((course) => (
-            <Link href={course.continueVideoId ? `/watch/${course.id}/${course.continueVideoId}` : `/courses/${course.id}`} className="planner-course-link" key={course.id}>
-              <span className="planner-course-mark">▶</span><span><strong>{course.title}</strong><small>{course.completedVideos} of {course.totalVideos} lessons complete</small></span><b aria-hidden="true">→</b>
-            </Link>
-          ))}
+        <div className="planner-focus-card">
+          <span className="card-kicker">A GENTLE REMINDER</span>
+          <span className="planner-focus-icon" aria-hidden="true">
+            <SparklesIcon size={18} />
+          </span>
+          <h3>One session at a time.</h3>
+          <p>Your plan is yours. A small, realistic session is better than a perfect plan you cannot follow.</p>
+          <div className="planner-focus-foot">YOUR STUDY SPACE · PRIVATE BY DEFAULT</div>
+        </div>
+        <div className="planner-courses-card">
+          <div className="panel-heading"><div><span className="card-kicker">KEEP YOUR MOMENTUM</span><h2>Continue a course</h2></div></div>
+          {courses.length === 0 ? (
+            <p className="planner-no-courses">Add a YouTube playlist to your dashboard to see it here.</p>
+          ) : (
+            courses.slice(0, 4).map((course) => (
+              <Link href={course.continueVideoId ? `/watch/${course.id}/${course.continueVideoId}` : `/courses/${course.id}`} className="planner-course-link" key={course.id}>
+                <span className="planner-course-mark" aria-hidden="true">
+                  <PlayIcon size={12} />
+                </span>
+                <span>
+                  <strong>{course.title}</strong>
+                  <small>{course.completedVideos} of {course.totalVideos} lessons complete</small>
+                </span>
+                <ArrowRightIcon size={14} className="shrink-0" />
+              </Link>
+            ))
+          )}
         </div>
       </aside>
     </div>

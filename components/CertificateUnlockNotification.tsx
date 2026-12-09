@@ -138,15 +138,18 @@ export default function CertificateUnlockNotification({
         <button
           type="button"
           onClick={onDismiss}
-          className="absolute top-3 right-3 text-slate-400 hover:text-white p-1 rounded-lg transition-colors z-20"
+          className="absolute top-3 right-3 text-slate-400 hover:text-white p-1.5 rounded-lg transition-colors z-20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
           aria-label="Dismiss notification"
         >
-          ✕
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
         </button>
 
         <div className="relative z-10 flex items-start gap-4">
-          {/* Glowing 3D Metallic Hexagonal Badge */}
-          <div className="shrink-0 pt-0.5 animate-bounce-subtle">
+          {/* Metallic Hexagonal Badge */}
+          <div className="shrink-0 pt-0.5">
             <HexagonalCertBadge
               status="completed"
               percent={100}
@@ -158,9 +161,11 @@ export default function CertificateUnlockNotification({
           {/* Text Content */}
           <div className="min-w-0 flex-1 pr-4">
             <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold tracking-wide uppercase bg-amber-500/20 text-amber-300 border border-amber-400/30">
-                <span>🎉</span>
-                <span>New Certificate Unlocked!</span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                </svg>
+                <span>New Certificate Unlocked</span>
               </span>
             </div>
 

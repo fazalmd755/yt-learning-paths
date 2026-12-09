@@ -61,13 +61,13 @@ export default function WatchlifyCanvas({
     return <WatchlifySvgFallback />;
   }
 
-  if (webglSupported === null) {
+  if (webglSupported === null || isMobile) {
     return null;
   }
 
   return (
     <div
-      className="sticky top-[56px] md:top-0 z-[1] h-[28svh] md:h-auto md:fixed md:inset-0 bg-transparent pointer-events-none"
+      className="hidden md:block md:fixed md:inset-0 z-[1] bg-transparent pointer-events-none"
       aria-hidden="true"
     >
       <Canvas

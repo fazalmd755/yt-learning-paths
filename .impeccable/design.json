@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T09:30:00Z",
+  "title": "Design System: Watchlify",
+  "extensions": {
+    "colorMeta": {
+      "botanical-emerald": {
+        "role": "primary",
+        "displayName": "Botanical Emerald",
+        "canonical": "oklch(69.6% 0.17 162.48)",
+        "tonalRamp": [
+          "oklch(26% 0.06 162)",
+          "oklch(35% 0.09 162)",
+          "oklch(45% 0.12 162)",
+          "oklch(55% 0.15 162)",
+          "oklch(69.6% 0.17 162.48)",
+          "oklch(77% 0.15 162)",
+          "oklch(86% 0.10 162)",
+          "oklch(95% 0.04 162)"
+        ]
+      },
+      "obsidian-canvas": {
+        "role": "neutral",
+        "displayName": "Obsidian Canvas",
+        "canonical": "oklch(14.1% 0.005 285.82)",
+        "tonalRamp": [
+          "oklch(14.1% 0.005 285.82)",
+          "oklch(18.5% 0.006 285.8)",
+          "oklch(24% 0.006 285.8)",
+          "oklch(35% 0.006 285.8)",
+          "oklch(55% 0.008 285.8)",
+          "oklch(71% 0.01 285.8)",
+          "oklch(87% 0.005 285.8)",
+          "oklch(96% 0.003 285.8)"
+        ]
+      },
+      "archival-paper": {
+        "role": "neutral",
+        "displayName": "Archival Paper",
+        "canonical": "oklch(98.2% 0.008 95)",
+        "tonalRamp": [
+          "oklch(20% 0.02 150)",
+          "oklch(32% 0.02 150)",
+          "oklch(46% 0.02 150)",
+          "oklch(60% 0.018 150)",
+          "oklch(75% 0.012 120)",
+          "oklch(89% 0.01 100)",
+          "oklch(96% 0.009 98)",
+          "oklch(98.2% 0.008 95)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Bricolage Grotesque Display",
+        "purpose": "Hero statements and primary page h1/h2 headlines."
+      },
+      "title": {
+        "displayName": "Public Sans Title",
+        "purpose": "Card headings, modals, and panel subheadings (h3-h6)."
+      },
+      "body": {
+        "displayName": "Public Sans Body",
+        "purpose": "Readable prose, course metadata, notes, and UI controls."
+      },
+      "label": {
+        "displayName": "JetBrains Mono Telemetry",
+        "purpose": "Video timestamps, durations, streak counts, and tabular figures."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card-rest-dark",
+        "value": "0 4px 20px -4px rgba(0, 0, 0, 0.55)",
+        "purpose": "Subtle elevation beneath dark Obsidian study cards."
+      },
+      {
+        "name": "card-rest-light",
+        "value": "0 1px 3px rgba(18, 24, 21, 0.03), 0 12px 28px -6px rgba(18, 24, 21, 0.05)",
+        "purpose": "Warm archival paper lift on light mode study cards."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Smooth deceleration for drawers, popovers, and card transitions."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast pill CTA for starting or resuming courses.",
+      "html": "<button class=\"ds-btn-primary\">Continue Lesson</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--primary, #ffffff); color: var(--primary-foreground, #09090b); font-family: var(--font-sans); font-size: 13px; font-weight: 600; padding: 10px 20px; border: 1px solid transparent; border-radius: 9999px; cursor: pointer; transition: background-color 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: var(--primary-hover, #e4e4e7); } .ds-btn-primary:focus-visible { outline: 2px solid var(--brand-accent, #10b981); outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Toggleable status filter pill with tabular item count.",
+      "html": "<button class=\"ds-chip ds-chip-active\" aria-pressed=\"true\">In progress <span class=\"ds-chip-count\">4</span></button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 9999px; border: 1px solid var(--line, rgba(255,255,255,0.08)); background: var(--surface-raised, #16161a); color: var(--ink-soft, #a1a1aa); font-size: 12px; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease; } .ds-chip-active { background: var(--brand-accent, #10b981); color: #09090b; border-color: transparent; } .ds-chip-count { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 11px; opacity: 0.85; }"
+    },
+    {
+      "name": "Course Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Primary 22px study card with hairline ring and progress bar.",
+      "html": "<article class=\"ds-card\"><h3 class=\"ds-card-title\">Systems Design &amp; Distributed Architecture</h3><p class=\"ds-card-meta\">12 / 24 lessons · 4h 18m left</p></article>",
+      "css": ".ds-card { background: var(--surface, #111114); color: var(--foreground, #f4f4f5); border: 1px solid var(--card-border, rgba(255,255,255,0.08)); border-radius: var(--card-radius, 22px); padding: 20px; box-shadow: var(--card-shadow, 0 4px 20px -4px rgba(0,0,0,0.55)); transition: border-color 180ms ease, box-shadow 180ms ease; } .ds-card:hover { border-color: var(--line-strong, rgba(255,255,255,0.16)); } .ds-card-title { margin: 0 0 6px; font-family: var(--font-sans); font-size: 16px; font-weight: 600; line-height: 1.35; } .ds-card-meta { margin: 0; font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft, #a1a1aa); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Study Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Clean URL import or search input with emerald focus ring.",
+      "html": "<input class=\"ds-input\" type=\"url\" placeholder=\"Paste YouTube playlist URL…\" />",
+      "css": ".ds-input { width: 100%; background: var(--surface-raised, #16161a); color: var(--foreground, #f4f4f5); border: 1px solid var(--line, rgba(255,255,255,0.08)); border-radius: 14px; padding: 10px 14px; font-family: var(--font-sans); font-size: 14px; transition: border-color 150ms ease; } .ds-input::placeholder { color: var(--muted, #71717a); } .ds-input:focus-visible { outline: 2px solid var(--brand-accent, #10b981); outline-offset: 2px; border-color: var(--brand-accent, #10b981); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Editorial Study Room",
+    "overview": "Watchlify pairs authoritative editorial display typography with a quiet, high-contrast study surface designed to keep attention on the video lesson and the learner's notes rather than decorative chrome. In dark mode, pure obsidian surfaces absorb visual noise during long study sessions; in light mode, warm archival paper and deep botanical ink recall a well-printed syllabus.\n\nRather than chasing noisy SaaS dashboards or neon gradients, visual authority comes from sharp typographic contrast between editorial display headlines, clean workhorse UI sans-serif controls, and tabular monospace telemetry for timestamps, durations, and streaks.",
+    "keyCharacteristics": [
+      "High-contrast Obsidian dark theme and Warm Archival Paper light theme tuned for extended reading and video focus.",
+      "Editorial Didone serif display headings paired with crisp geometric-neutral sans UI controls and tabular monospace timekeeping.",
+      "Disciplined Botanical Emerald reserved strictly for progress, active learning state, and completion feedback.",
+      "Zero decorative grid meshes, gradient text fills, bounce easings, or emoji-as-icon clutter."
+    ],
+    "rules": [
+      {
+        "name": "The Restrained Signal Rule",
+        "body": "Botanical Emerald appears only to communicate progress, active selection, completion, or primary study action—never as decorative background wash or multi-hue gradient text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Ground Parity Rule",
+        "body": "Every interactive state, border hairline, and focus ring must read with equal clarity on both Obsidian dark surfaces and Archival Paper light surfaces.",
+        "section": "colors"
+      },
+      {
+        "name": "The Editorial Split Rule",
+        "body": "Use Bricolage Grotesque strictly for h1, h2, and .font-display hero/page lockups; keep h3-h6, buttons, navigation, and dense lists in Public Sans for crisp small-size legibility.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline First Rule",
+        "body": "Separate cards and panels with crisp 1px translucent hairline borders (1px solid var(--line)) before adding blur or shadow; avoid thick colored side-stripe borders on cards or list rows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use consistent vector SVG icons (1.8px-2px stroke) across navigation, category filters, and player controls.",
+      "Do use font-variant-numeric: tabular-nums (JetBrains Mono) for all timestamps, durations, percentages, and streak counts.",
+      "Do preserve >= 4.5:1 text contrast and visible :focus-visible rings in both dark and light themes.",
+      "Do respect prefers-reduced-motion across CSS transitions and motion components."
+    ],
+    "donts": [
+      "Don't use gradient text fills (background-clip: text), neon glow halos, or thick 3px colored left borders on cards.",
+      "Don't use emojis (🌐, 🎓, 🔥 text glyphs) or raw Unicode symbols (✕, ⌄) in place of proper UI icons.",
+      "Don't use bounce/elastic easing (cubic-bezier(0.34, 1.56, ...)) or persistent decorative grid-line wallpapers behind content.",
+      "Don't set UI body or metadata labels below readable contrast or size floors (< 12px for actionable controls/links)."
+    ]
+  }
+}

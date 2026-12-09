@@ -1,12 +1,12 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
-@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 :root {
-  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: 'Familjen Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-pixel: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  color-scheme: dark;
+  --font-sans: var(--font-public-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-bricolage), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-pixel: var(--font-public-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
   --font-plus-jakarta: var(--font-sans);
   --font-jetbrains-mono: var(--font-mono);
 
@@ -30,13 +30,15 @@
   --line-strong: rgba(255, 255, 255, 0.16);
   --line-subtle: rgba(255, 255, 255, 0.04);
 
-  /* Brand Colors: Executive Monochrome Contrast in Dark Mode */
+  /* Brand Colors: Editorial Contrast + Botanical Emerald Accent */
   --lime: #f4f4f5;
   --lime-dark: #d4d4d8;
   --primary: #ffffff;
   --primary-hover: #e4e4e7;
   --primary-foreground: #09090b;
-  --secondary: #38bdf8;
+  --secondary: #34d399;
+  --brand-accent: #10b981;
+  --brand-accent-ink: #34d399;
   --accent-lime-soft: rgba(255, 255, 255, 0.08);
   --accent-lime-fg: #f4f4f5;
 
@@ -49,7 +51,9 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 body {
   margin: 0;
   background: var(--background);
@@ -111,7 +115,7 @@ html.light ::-webkit-scrollbar-thumb:hover {
 }
 
 /* ==========================================================================
-   Typographic Lockup (Familjen Grotesk Display + Editorial Hierarchy)
+   Typographic Lockup (Bricolage Grotesque Display + Public Sans UI)
    ========================================================================== */
 .font-display {
   font-family: var(--font-display) !important;
@@ -124,16 +128,24 @@ html.light ::-webkit-scrollbar-thumb:hover {
   letter-spacing: -0.01em !important;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2 {
   font-family: var(--font-display) !important;
   letter-spacing: -0.025em !important;
-  font-weight: 650 !important;
+  font-weight: 700 !important;
+  text-wrap: balance;
 }
 
-h1 em, h1 i, h2 em, h2 i, h3 em, h3 i {
-  font-family: var(--font-display) !important;
-  font-style: italic !important;
+h3, h4, h5, h6 {
+  font-family: var(--font-sans) !important;
+  letter-spacing: -0.015em !important;
   font-weight: 600 !important;
+}
+
+h1 em, h1 i, h2 em, h2 i {
+  font-family: var(--font-display) !important;
+  font-style: normal !important;
+  color: var(--brand-accent-ink);
+  font-weight: 700 !important;
 }
 
 /* ==========================================================================
@@ -447,9 +459,7 @@ html.light .hero-url-form {
 }
 
 .hero-display-accent {
-  background: linear-gradient(180deg, #ffffff 20%, #a1a7b0 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--ink-soft);
 }
 
 .hero-display-pixel {
@@ -525,7 +535,8 @@ html.light .hero-url-form {
 .site-nav { display: flex; align-items: center; gap: 24px; font-size: 13px; font-weight: 650; }
 .nav-dashboard, .nav-login { display: inline-flex; align-items: center; gap: 12px; }
 .nav-login { border-radius: 999px; background: var(--ink); padding: 11px 17px; color: white; }
-.nav-login span { color: var(--lime); }
+.nav-login span,
+.nav-login svg { color: inherit !important; }
 .nav-dashboard:hover, .nav-signout:hover { color: #647d16; }
 .nav-signout { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; }
 .header-actions { position: static; display: flex; align-items: center; gap: 16px; }
@@ -797,15 +808,37 @@ html.light .hero-url-form {
 .settings-save span { font-size: 14px; }
 
 .auth-page { display: grid; width: min(1120px, calc(100% - 64px)); min-height: calc(100vh - 76px); margin: 0 auto; grid-template-columns: .92fr 1.08fr; align-items: center; gap: 65px; padding: 48px 0; }
-.auth-aside { position: relative; display: flex; min-height: 455px; flex-direction: column; justify-content: center; overflow: hidden; border-radius: 12px; background: var(--ink); padding: 42px; color: white; }
-.auth-aside::after { position: absolute; right: -88px; bottom: -132px; width: 340px; height: 340px; border: 1px solid rgba(215,243,106,.17); border-radius: 50%; box-shadow: 0 0 0 32px rgba(215,243,106,.04), 0 0 0 70px rgba(215,243,106,.035); content: ""; }
-.auth-aside-mark { margin-bottom: 32px; color: var(--lime); font-size: 29px; }
-.auth-aside .eyebrow { color: #b6c0b1; }
-.auth-aside h1 { position: relative; z-index: 1; margin: 23px 0 15px; font-size: clamp(35px, 4vw, 48px); letter-spacing: -.07em; line-height: 1.05; }
-.auth-aside h1 span { color: #c7df79; }
-.auth-aside > p { position: relative; z-index: 1; max-width: 325px; margin: 0; color: #b8c0b5; font-size: 12px; line-height: 1.8; }
-.auth-aside-foot { position: absolute; right: 30px; bottom: 24px; left: 30px; display: flex; justify-content: space-between; color: #99a394; font-size: 7px; font-weight: 800; letter-spacing: .13em; }
-.auth-aside-foot span:last-child { color: #c3d987; }
+.auth-aside {
+  position: relative;
+  display: flex;
+  min-height: 455px;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 42px;
+  color: var(--ink);
+}
+.auth-aside::after {
+  position: absolute;
+  right: -88px;
+  bottom: -132px;
+  width: 340px;
+  height: 340px;
+  border: 1px solid rgba(16, 185, 129, 0.16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 36px rgba(16, 185, 129, 0.035);
+  content: "";
+}
+.auth-aside-mark { margin-bottom: 24px; }
+.auth-aside .eyebrow { color: var(--ink-soft); }
+.auth-aside h1 { position: relative; z-index: 1; margin: 18px 0 14px; font-size: clamp(34px, 4vw, 46px); letter-spacing: -0.03em; line-height: 1.08; }
+.auth-aside h1 span { color: var(--brand-accent-ink); }
+.auth-aside > p { position: relative; z-index: 1; max-width: 340px; margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.7; }
+.auth-aside-foot { position: absolute; right: 32px; bottom: 24px; left: 32px; display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 12px; font-weight: 600; }
+.auth-aside-foot span:last-child { color: var(--brand-accent-ink); }
 .auth-form-side { display: flex; justify-content: center; }
 .auth-card { width: min(100%, 390px); }
 .auth-card h2 { margin: 20px 0 7px; font-size: 31px; letter-spacing: -.06em; }
@@ -880,8 +913,8 @@ html.light .hero-url-form {
 .video-thumbnail-empty span { font-size: 14px; }
 .video-row-copy { min-width: 0; flex: 1; }
 .video-row-copy p { display: -webkit-box; overflow: hidden; margin: 0; color: #283329; font-size: 11px; font-weight: 700; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.video-row-copy > span { display: block; overflow: hidden; margin-top: 6px; color: #90988c; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
-.video-status { flex: none; border-radius: 999px; background: #f0f1ed; padding: 6px 9px; color: #7b8477; font-size: 8px; font-weight: 700; }
+.video-row-copy > span { display: block; overflow: hidden; margin-top: 6px; color: #90988c; font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+.video-status { flex: none; border-radius: 999px; background: #f0f1ed; padding: 6px 10px; color: #7b8477; font-size: 11px; font-weight: 700; }
 .video-status-completed { background: #edf4da; color: #627b27; }
 .video-status-in_progress { background: #fff3e2; color: #a46d2b; }
 .video-row-arrow { flex: none; color: #a4b972; font-size: 14px; }
@@ -903,11 +936,11 @@ html.light .hero-url-form {
 .watch-player .rounded-md.bg-stone-900 { border-radius: 5px; background: var(--ink); }
 .watch-player .border-stone-300 { border-color: #e1e5da; }
 .watch-pagination { display: flex; justify-content: space-between; gap: 10px; margin-top: 15px; }
-.watch-prev, .watch-next { display: flex; max-width: 48%; min-height: 53px; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 6px; background: white; padding: 8px 11px; color: #384436; font-size: 9px; font-weight: 700; }
-.watch-prev:hover, .watch-next:hover { border-color: #bdcf8a; }
-.watch-prev > span:first-child, .watch-next > span:last-child { color: #91aa42; font-size: 15px; }
+.watch-prev, .watch-next { display: flex; max-width: 48%; min-height: 53px; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 10px 14px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.watch-prev:hover, .watch-next:hover { border-color: var(--line-strong); }
+.watch-prev > span:first-child, .watch-next > span:last-child { color: var(--brand-accent-ink); font-size: 15px; }
 .watch-prev > span:last-child, .watch-next > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.watch-prev small, .watch-next small { display: block; margin-bottom: 4px; color: #8d9688; font-size: 7px; letter-spacing: .12em; }
+.watch-prev small, .watch-next small { display: block; margin-bottom: 3px; color: var(--ink-soft); font-size: 11px; letter-spacing: .08em; }
 .watch-next { margin-left: auto; text-align: right; }
 .watch-prev-placeholder { flex: 1; }
 .watch-course-finish { background: #eff4de; }
@@ -1439,32 +1472,6 @@ html.light ::-webkit-scrollbar-thumb:hover {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==========================================================================
-   Typographic Lockup (Familjen Grotesk Display + Editorial Hierarchy)
-   ========================================================================== */
-.font-display {
-  font-family: var(--font-display) !important;
-  letter-spacing: -0.025em !important;
-  text-transform: none !important;
-}
-
-.font-pixel {
-  font-family: var(--font-sans) !important;
-  letter-spacing: -0.01em !important;
-}
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display) !important;
-  letter-spacing: -0.025em !important;
-  font-weight: 650 !important;
-}
-
-h1 em, h1 i, h2 em, h2 i, h3 em, h3 i {
-  font-family: var(--font-display) !important;
-  font-style: italic !important;
-  font-weight: 600 !important;
-}
-
 .site-header { border-color: #e7e7e8; background: rgba(255,255,255,.92); }
 .brand-mark, .mini-logo {
   display: grid;
@@ -1944,11 +1951,11 @@ body { background: var(--background); color: var(--foreground); font-size: 17px;
   align-items: center;
 }
 .auth-aside {
-  border: 1px solid #3b4146;
-  background: radial-gradient(circle at 95% 100%, rgba(0,164,212,.13), transparent 42%), #222529;
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
-.auth-aside .eyebrow-dot { background: var(--secondary); }
-.auth-aside h1 span { color: var(--lime); }
+.auth-aside .eyebrow-dot { background: var(--brand-accent); }
+.auth-aside h1 span { color: var(--brand-accent-ink); }
 .auth-form-side { width: 100%; }
 .auth-card {
   width: min(100%, 480px);
@@ -3099,30 +3106,23 @@ body { background: var(--background); color: var(--foreground); font-size: 17px;
   letter-spacing: -0.01em;
 }
 
-/* Elegant non-gimmick gradient accents */
+/* Solid editorial accent colors */
 .pixel-glow {
   font-family: var(--font-display) !important;
-  color: #38bdf8 !important;
-  background: linear-gradient(135deg, #10b981 0%, #38bdf8 100%) !important;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
+  color: var(--brand-accent-ink) !important;
   text-shadow: none !important;
-  font-weight: 750 !important;
+  font-weight: 700 !important;
   letter-spacing: -0.025em !important;
   padding: 0 !important;
 }
 
 .text-gradient-brand {
-  background: linear-gradient(135deg, #10b981 0%, #38bdf8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--brand-accent-ink);
 }
 
 .hero-accent-line {
   display: block;
-  background: linear-gradient(135deg, #34d399 0%, #38bdf8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--brand-accent-ink);
 }
 
 /* Handcrafted badges */
@@ -5381,7 +5381,7 @@ html.light .certificate-frame:not(.theme-dark) .cert-watermark-text,
 }
 
 .path-tree-standalone-file .video-row {
-  border-left: 3px solid #38bdf8;
+  border: 1px solid var(--line-strong);
 }
 
 @media (max-width: 680px) {
@@ -5998,7 +5998,7 @@ html.light .certificate-frame:not(.theme-dark) .cert-watermark-text,
   border: 1px solid rgba(16, 185, 129, 0.35);
   box-shadow: 0 2px 10px rgba(16, 185, 129, 0.15);
   flex-shrink: 0;
-  animation: badgePop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: badgePop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes badgePop {
@@ -10681,18 +10681,6 @@ textarea::placeholder {
   transform: translateY(-2px) scale(1.12);
 }
 
-@keyframes bounceSubtle {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-.animate-bounce-subtle {
-  animation: bounceSubtle 2.6s ease-in-out infinite;
-}
-
 /* Modal styles for Badges */
 .modal-overlay {
   position: fixed;
@@ -13218,10 +13206,10 @@ textarea::placeholder {
    ========================================================================== */
 html.light {
   color-scheme: light;
-  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-display: 'Familjen Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-pixel: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: var(--font-public-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-bricolage), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-pixel: var(--font-public-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
   --font-plus-jakarta: var(--font-sans);
   --font-jetbrains-mono: var(--font-mono);
 
@@ -13246,13 +13234,15 @@ html.light {
   --line-hover: rgba(18, 24, 21, 0.14);
   --line-strong: rgba(18, 24, 21, 0.16);
 
-  /* Brand Colors: Deep Forest Jade & Clean Accent Lime */
+  /* Brand Colors: Deep Forest Jade & Crisp Editorial Emerald */
   --lime: #1e3f2d;
   --lime-dark: #152d20;
   --primary: #1e3f2d;
   --primary-hover: #152d20;
   --primary-foreground: #f4f8f4;
-  --secondary: #0284c7;
+  --secondary: #059669;
+  --brand-accent: #059669;
+  --brand-accent-ink: #047857;
   --accent-lime-soft: #ebf5d5;
   --accent-lime-fg: #28400b;
 
@@ -14118,34 +14108,23 @@ html.light .benefit-item strong {
   color: #121815 !important;
 }
 
-/* Light Mode Dynamic Background & Tech Grid (Matching Dark Mode Grid Exactly) */
+/* Light Mode Dynamic Background */
 html.light .app-background-layer {
   opacity: 1 !important;
 }
 
-html.light .tech-grid-overlay {
-  background-image:
-    linear-gradient(to right, rgba(16, 185, 129, 0.18) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 185, 129, 0.18) 1px, transparent 1px),
-    linear-gradient(to right, rgba(15, 23, 42, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.07) 1px, transparent 1px) !important;
-  background-size: 44px 44px !important;
-  mask-image: radial-gradient(ellipse 95% 80% at 50% 25%, black 50%, transparent 95%) !important;
-  -webkit-mask-image: radial-gradient(ellipse 95% 80% at 50% 25%, black 50%, transparent 95%) !important;
-}
-
 html.light .anim-spotlight {
-  background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.28) 0%, rgba(200, 255, 50, 0.12) 30%, rgba(56, 189, 248, 0.1) 50%, transparent 72%) !important;
+  background: radial-gradient(ellipse at center, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0.05) 45%, transparent 72%) !important;
   filter: blur(80px) !important;
 }
 
 html.light .anim-orb-left {
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, rgba(200, 255, 50, 0.08) 32%, transparent 70%) !important;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 70%) !important;
   filter: blur(95px) !important;
 }
 
 html.light .anim-orb-right {
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, rgba(16, 185, 129, 0.1) 38%, transparent 70%) !important;
+  background: radial-gradient(circle, rgba(18, 24, 21, 0.04) 0%, rgba(16, 185, 129, 0.06) 40%, transparent 70%) !important;
   filter: blur(100px) !important;
 }
 
@@ -15847,8 +15826,7 @@ html.light .video-description-toggle {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(16, 185, 129, 0.8) 50%,
-    rgba(34, 211, 238, 0.9) 80%,
+    rgba(16, 185, 129, 0.85) 50%,
     transparent 100%
   );
   animation: logo-loader-beam 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;

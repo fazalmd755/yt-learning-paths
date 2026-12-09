@@ -3,16 +3,27 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { BookOpenIcon, ArrowRightIcon, PlayIcon, ShareIcon } from "@/components/Icons";
+import {
+  ArrowRightIcon,
+  BookOpenIcon,
+  CloseIcon,
+  CpuIcon,
+  GlobeIcon,
+  LayersIcon,
+  PaletteIcon,
+  SearchIcon,
+  SmartphoneIcon,
+  ZapIcon,
+} from "@/components/Icons";
 import type { CuratedTrack } from "@/lib/roadmaps";
 
 const CATEGORIES = [
-  { id: "all", label: "All Paths" },
-  { id: "webdev", label: "🌐 Web Dev" },
-  { id: "python", label: "🐍 Python & AI" },
-  { id: "dsa", label: "⚡ DSA & LeetCode" },
-  { id: "design", label: "🎨 UI/UX Design" },
-  { id: "mobile", label: "📱 Mobile Apps" },
+  { id: "all", label: "All Paths", icon: LayersIcon },
+  { id: "webdev", label: "Web Dev", icon: GlobeIcon },
+  { id: "python", label: "Python & AI", icon: CpuIcon },
+  { id: "dsa", label: "DSA & LeetCode", icon: ZapIcon },
+  { id: "design", label: "UI/UX Design", icon: PaletteIcon },
+  { id: "mobile", label: "Mobile Apps", icon: SmartphoneIcon },
 ];
 
 export default function RoadmapsClient({ tracks }: { tracks: CuratedTrack[] }) {
@@ -20,6 +31,7 @@ export default function RoadmapsClient({ tracks }: { tracks: CuratedTrack[] }) {
   const [selectedCat, setSelectedCat] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [loadingTrackId, setLoadingTrackId] = useState<string | null>(null);
+  const [enrollError, setEnrollError] = useState<string | null>(null);
 
   const filteredTracks = tracks.filter((track) => {
     const matchesCat = selectedCat === "all" || track.category === selectedCat;
@@ -32,6 +44,7 @@ export default function RoadmapsClient({ tracks }: { tracks: CuratedTrack[] }) {
   });
 
   const handleEnroll = async (track: CuratedTrack) => {
+    setEnrollError(null);
     setLoadingTrackId(track.id);
     try {
       const res = await fetch("/api/courses", {
@@ -45,10 +58,10 @@ export default function RoadmapsClient({ tracks }: { tracks: CuratedTrack[] }) {
         router.push(`/courses/${data.courseId}`);
       } else {
         const err = await res.json();
-        alert(err.error || "Could not add course. Please try again.");
+        setEnrollError(err.error || "Could not add course. Please sign in or try again.");
       }
     } catch {
-      alert("Failed to enroll in roadmap. Please check your internet connection.");
+      setEnrollError("Failed to enroll in roadmap. Please check your internet connection and retry.");
     } finally {
       setLoadingTrackId(null);
     }
@@ -56,29 +69,54 @@ export default function RoadmapsClient({ tracks }: { tracks: CuratedTrack[] }) {
 
   return (
     <div className="roadmaps-content-wrap">
+      {enrollError && (
+        <div
+          role="alert"
+          aria-live="polite"
+          className="mb-4 flex items-center justify-between gap-3 rounded-[14px] border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
+        >
+          <span>{enrollError}</span>
+          <button
+            type="button"
+            onClick={() => setEnrollError(null)}
+            aria-label="Dismiss error"
+            className="rounded-md p-1 hover:bg-rose-500/15 transition cursor-pointer"
+          >
+            <CloseIcon size={15} />
+          </button>
+        </div>
+      )}
+
       {/* Search & Filter Toolbar */}
       <div className="roadmaps-toolbar">
-        <div className="roadmaps-search-box">
+        <div className="roadmaps-search-box relative flex items-center">
+          <SearchIcon size={15} className="absolute left-3.5 text-neutral-400 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search tracks by skill, keyword, or creator..."
-            className="roadmaps-search-input"
+            placeholder="Search tracks by skill, keyword, or creator…"
+            aria-label="Search tracks by skill, keyword, or creator"
+            className="roadmaps-search-input !pl-9"
           />
         </div>
 
         <div className="roadmaps-cat-pills">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSelectedCat(cat.id)}
-              className={`roadmap-cat-pill ${selectedCat === cat.id ? "active" : ""}`}
-            >
-              {cat.label}
-            </button>
-          ))}
+          {CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                aria-pressed={selectedCat === cat.id}
+                onClick={() => setSelectedCat(cat.id)}
+                className={`roadmap-cat-pill inline-flex items-center gap-1.5 ${selectedCat === cat.id ? "active" : ""}`}
+              >
+                <Icon size={13} />
+                <span>{cat.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -123,7 +161,7 @@ export default function RoadmapsClient({ tracks }: { tracks: CuratedTrack[] }) {
                   className="roadmap-enroll-btn"
                 >
                   {isLoading ? (
-                    "Adding to library..."
+                    "Adding to library…"
                   ) : (
                     <>
                       Add to Library <ArrowRightIcon size={14} />

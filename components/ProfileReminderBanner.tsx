@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRightIcon } from "@/components/Icons";
+import { ArrowRightIcon, CloseIcon } from "@/components/Icons";
 
 type Props = {
   percent: number;
@@ -32,7 +32,12 @@ export default function ProfileReminderBanner({ percent, remainingLabels }: Prop
   return (
     <aside className="profile-reminder-pill" aria-label="Profile completion reminder">
       <div className="profile-reminder-pill-left">
-        <span className="profile-pill-icon">👤</span>
+        <span className="profile-pill-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </span>
         <span className="profile-pill-text">
           Profile is <strong>{percent}% complete</strong>
           {missingHint && (
@@ -55,7 +60,7 @@ export default function ProfileReminderBanner({ percent, remainingLabels }: Prop
           aria-label="Dismiss reminder"
           title="Dismiss for now"
         >
-          ×
+          <CloseIcon size={13} />
         </button>
       </div>
     </aside>

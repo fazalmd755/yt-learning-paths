@@ -12,32 +12,32 @@ export const metadata: Metadata = {
 
 const highlights = [
   {
-    number: "01",
+    id: "player",
     title: "Zero-Distraction Player",
     subtitle: "No clickbait sidebars, no infinite shorts",
     description:
       "YouTube is built to distract you with recommendations. Watchlify strips away comments, ads, and suggested feeds — leaving only you, your video, and your course syllabus.",
   },
   {
-    number: "02",
+    id: "notes",
     title: "Timestamped Notes & AI Tutor",
     subtitle: "Synced to the exact second of the lesson",
     description:
       "Take rich notes tied to video timestamps. Click any timestamp to jump right back to that concept. Stuck on a difficult topic? Ask the AI tutor for an instant explanation.",
   },
   {
-    number: "03",
+    id: "paths",
     title: "Curated Paths & Tree Explorer",
     subtitle: "Playlists organized as collapsible folders",
     description:
-      "Combine multiple playlists and single videos into custom learning paths. Uses a VS Code-style tree explorer so you can collapse 50-video playlists and sequence your study roadmap.",
+      "Combine multiple playlists and single videos into custom learning paths. Uses a tree explorer so you can collapse 50-video playlists and sequence your study roadmap.",
   },
   {
-    number: "04",
+    id: "streaks",
     title: "Auto-Resume & Daily Streaks",
     subtitle: "Never wonder where you left off",
     description:
-      "Your exact second is saved per video across devices. Set a daily goal (15–60 min), watch your streak fire grow on the GitHub-style heatmap, and stay consistent with email reminders.",
+      "Your exact second is saved per video across devices. Set a daily goal (15–60 min), watch your streak grow on the consistency heatmap, and stay steady with optional reminders.",
   },
 ];
 

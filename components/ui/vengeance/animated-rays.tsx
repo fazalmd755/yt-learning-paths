@@ -22,9 +22,9 @@ export function AnimatedRays({ className = "", children }: AnimatedRaysProps) {
         }}
       />
       <div
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[350px] rounded-full blur-[100px] opacity-25"
+        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[350px] rounded-full blur-[100px] opacity-20"
         style={{
-          background: "linear-gradient(135deg, #10b981 0%, #38bdf8 50%, #a855f7 100%)",
+          background: "radial-gradient(ellipse at center, rgba(16, 185, 129, 0.35) 0%, transparent 70%)",
         }}
       />
       {children}

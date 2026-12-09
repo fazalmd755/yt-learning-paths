@@ -4,17 +4,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
+  ArrowRightIcon,
   BookOpenIcon,
   CalendarIcon,
-  CheckCircleIcon,
-  PlayIcon,
-  ArrowRightIcon,
-  SparklesIcon,
+  CloseIcon,
+  GraduationCapIcon,
+  LayersIcon,
   ShareIcon,
+  SparklesIcon,
+  TargetIcon,
 } from "@/components/Icons";
 import ShareStudyHubModal from "./ShareStudyHubModal";
 import type { HubType, StudyHubSummary } from "@/lib/hubs";
-import { formatDuration } from "@/lib/utils";
 import ProgressBar from "./ProgressBar";
 import { createStudyHub, deleteStudyHub } from "@/app/study-hubs/actions";
 
@@ -22,29 +23,34 @@ type FilterType = "all" | HubType;
 
 const CATEGORY_META: Record<
   HubType,
-  { label: string; icon: string; badgeClass: string; placeholder: string }
+  {
+    label: string;
+    Icon: React.ComponentType<{ size?: number; className?: string }>;
+    badgeClass: string;
+    placeholder: string;
+  }
 > = {
   semester: {
     label: "Semester",
-    icon: "🎓",
+    Icon: GraduationCapIcon,
     badgeClass: "hub-badge-semester",
     placeholder: "e.g. 7th Semester - B.Tech CSE",
   },
   class: {
     label: "Class / Grade",
-    icon: "🏫",
+    Icon: BookOpenIcon,
     badgeClass: "hub-badge-class",
     placeholder: "e.g. Class 12 - Science (PCM)",
   },
   exam: {
     label: "Exam Prep",
-    icon: "🎯",
+    Icon: TargetIcon,
     badgeClass: "hub-badge-exam",
     placeholder: "e.g. GATE CS 2027 or UPSC Prelims",
   },
   custom: {
     label: "Custom Group",
-    icon: "📚",
+    Icon: LayersIcon,
     badgeClass: "hub-badge-custom",
     placeholder: "e.g. Full Stack Web Development",
   },
@@ -160,6 +166,7 @@ export default function StudyHubsList({
         <div className="hub-filter-chips">
           <button
             type="button"
+            aria-pressed={filter === "all"}
             onClick={() => setFilter("all")}
             className={`hub-filter-chip ${filter === "all" ? "active" : ""}`}
           >
@@ -167,31 +174,35 @@ export default function StudyHubsList({
           </button>
           <button
             type="button"
+            aria-pressed={filter === "semester"}
             onClick={() => setFilter("semester")}
-            className={`hub-filter-chip ${filter === "semester" ? "active" : ""}`}
+            className={`hub-filter-chip inline-flex items-center gap-1.5 ${filter === "semester" ? "active" : ""}`}
           >
-            🎓 Semesters <span>{hubs.filter((h) => h.hubType === "semester").length}</span>
+            <GraduationCapIcon size={13} /> Semesters <span>{hubs.filter((h) => h.hubType === "semester").length}</span>
           </button>
           <button
             type="button"
+            aria-pressed={filter === "class"}
             onClick={() => setFilter("class")}
-            className={`hub-filter-chip ${filter === "class" ? "active" : ""}`}
+            className={`hub-filter-chip inline-flex items-center gap-1.5 ${filter === "class" ? "active" : ""}`}
           >
-            🏫 Classes / School <span>{hubs.filter((h) => h.hubType === "class").length}</span>
+            <BookOpenIcon size={13} /> Classes / School <span>{hubs.filter((h) => h.hubType === "class").length}</span>
           </button>
           <button
             type="button"
+            aria-pressed={filter === "exam"}
             onClick={() => setFilter("exam")}
-            className={`hub-filter-chip ${filter === "exam" ? "active" : ""}`}
+            className={`hub-filter-chip inline-flex items-center gap-1.5 ${filter === "exam" ? "active" : ""}`}
           >
-            🎯 Exam Prep <span>{hubs.filter((h) => h.hubType === "exam").length}</span>
+            <TargetIcon size={13} /> Exam Prep <span>{hubs.filter((h) => h.hubType === "exam").length}</span>
           </button>
           <button
             type="button"
+            aria-pressed={filter === "custom"}
             onClick={() => setFilter("custom")}
-            className={`hub-filter-chip ${filter === "custom" ? "active" : ""}`}
+            className={`hub-filter-chip inline-flex items-center gap-1.5 ${filter === "custom" ? "active" : ""}`}
           >
-            📚 Custom <span>{hubs.filter((h) => h.hubType === "custom").length}</span>
+            <LayersIcon size={13} /> Custom <span>{hubs.filter((h) => h.hubType === "custom").length}</span>
           </button>
         </div>
       </div>
@@ -199,7 +210,9 @@ export default function StudyHubsList({
       {/* Hubs Grid or Empty State */}
       {filteredHubs.length === 0 ? (
         <div className="hub-empty-state">
-          <div className="hub-empty-icon">🎓</div>
+          <div className="hub-empty-icon inline-flex items-center justify-center">
+            <GraduationCapIcon size={28} />
+          </div>
           <h2>No Study Hubs yet</h2>
           <p>
             Create your first hub for your current semester, school class, or competitive exam.
@@ -213,7 +226,9 @@ export default function StudyHubsList({
               className="hub-preset-card"
               onClick={() => openModalWithPreset("semester", "7th Semester - B.Tech CSE")}
             >
-              <span className="preset-icon">🎓</span>
+              <span className="preset-icon">
+                <GraduationCapIcon size={20} />
+              </span>
               <div>
                 <strong>7th Semester Hub</strong>
                 <p>Add 4 college subjects (e.g. ML, Cloud, Security, IoT)</p>
@@ -224,10 +239,12 @@ export default function StudyHubsList({
               className="hub-preset-card"
               onClick={() => openModalWithPreset("class", "Class 12 - Science (PCM)")}
             >
-              <span className="preset-icon">🏫</span>
+              <span className="preset-icon">
+                <BookOpenIcon size={20} />
+              </span>
               <div>
                 <strong>Class 12 - Science</strong>
-                <p>Physics, Chemistry & Maths in one place</p>
+                <p>Physics, Chemistry &amp; Maths in one place</p>
               </div>
             </button>
             <button
@@ -235,10 +252,12 @@ export default function StudyHubsList({
               className="hub-preset-card"
               onClick={() => openModalWithPreset("class", "Class 10 - Board Exam Prep")}
             >
-              <span className="preset-icon">🏫</span>
+              <span className="preset-icon">
+                <LayersIcon size={20} />
+              </span>
               <div>
                 <strong>Class 10 - Boards</strong>
-                <p>Science, Maths, Social Studies & English</p>
+                <p>Science, Maths, Social Studies &amp; English</p>
               </div>
             </button>
             <button
@@ -246,10 +265,12 @@ export default function StudyHubsList({
               className="hub-preset-card"
               onClick={() => openModalWithPreset("exam", "GATE CS Exam Prep")}
             >
-              <span className="preset-icon">🎯</span>
+              <span className="preset-icon">
+                <TargetIcon size={20} />
+              </span>
               <div>
                 <strong>GATE / Competitive Exam</strong>
-                <p>DSA, OS, DBMS, Networks & Compilers</p>
+                <p>DSA, OS, DBMS, Networks &amp; Compilers</p>
               </div>
             </button>
           </div>
@@ -258,6 +279,7 @@ export default function StudyHubsList({
         <div className="hub-cards-grid">
           {filteredHubs.map((hub) => {
             const meta = CATEGORY_META[hub.hubType];
+            const TypeIcon = meta.Icon;
             const pct = hub.totalVideos
               ? Math.round((hub.completedVideos / hub.totalVideos) * 100)
               : 0;
@@ -266,8 +288,8 @@ export default function StudyHubsList({
               <div key={hub.id} className="hub-card">
                 <div className="hub-card-header">
                   <div className="hub-type-tag-wrap">
-                    <span className={`hub-type-badge ${meta.badgeClass}`}>
-                      {meta.icon} {meta.label}
+                    <span className={`hub-type-badge inline-flex items-center gap-1.5 ${meta.badgeClass}`}>
+                      <TypeIcon size={12} /> {meta.label}
                     </span>
                     {hub.targetDate && (
                       <span className="hub-target-date">
@@ -286,6 +308,7 @@ export default function StudyHubsList({
                       onClick={() => setSharingHub(hub)}
                       className="hub-share-icon-btn"
                       title="Share Hub with friends"
+                      aria-label={`Share ${hub.title}`}
                     >
                       <ShareIcon size={14} />
                     </button>
@@ -295,8 +318,9 @@ export default function StudyHubsList({
                       className="hub-delete-btn"
                       disabled={deletingId === hub.id}
                       title="Delete Hub"
+                      aria-label={`Delete ${hub.title}`}
                     >
-                      ×
+                      <CloseIcon size={14} />
                     </button>
                   </div>
                 </div>
@@ -354,38 +378,49 @@ export default function StudyHubsList({
 
       {/* Create Hub Modal */}
       {isModalOpen && (
-        <div className="hub-modal-overlay" onClick={() => setIsModalOpen(false)}>
+        <div
+          className="hub-modal-overlay overscroll-contain"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-hub-modal-title"
+          onClick={() => setIsModalOpen(false)}
+        >
           <div className="hub-modal-content" onClick={(e) => e.stopPropagation()}>
             <div className="hub-modal-header">
               <div>
-                <h2>Create New Study Hub</h2>
+                <h2 id="create-hub-modal-title">Create New Study Hub</h2>
                 <p>Bundle multiple subjects together into one clean workspace.</p>
               </div>
               <button
                 type="button"
                 className="hub-modal-close"
+                aria-label="Close modal"
                 onClick={() => setIsModalOpen(false)}
               >
-                ×
+                <CloseIcon size={16} />
               </button>
             </div>
 
             <form onSubmit={handleCreate} className="hub-form">
-              {errorMsg && <div className="hub-form-error">{errorMsg}</div>}
+              {errorMsg && <div role="alert" aria-live="polite" className="hub-form-error">{errorMsg}</div>}
 
               <div className="hub-form-field">
                 <label>What is this hub for?</label>
                 <div className="hub-type-selector">
                   {(Object.keys(CATEGORY_META) as HubType[]).map((t) => {
                     const c = CATEGORY_META[t];
+                    const TypeIcon = c.Icon;
                     return (
                       <button
                         key={t}
                         type="button"
+                        aria-pressed={selectedType === t}
                         className={`type-select-btn ${selectedType === t ? "active" : ""}`}
                         onClick={() => setSelectedType(t)}
                       >
-                        <span className="type-icon">{c.icon}</span>
+                        <span className="type-icon">
+                          <TypeIcon size={16} />
+                        </span>
                         <span className="type-label">{c.label}</span>
                       </button>
                     );
