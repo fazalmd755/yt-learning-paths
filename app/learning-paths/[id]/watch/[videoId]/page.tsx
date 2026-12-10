@@ -127,7 +127,9 @@ export default async function LearningPathWatchPage({
         <WatchStudyPanel
           userId={user.id}
           courseId={id}
+          courseTitle={path.title}
           videoId={video.id}
+          youtubeVideoId={video.youtube_video_id}
           videoTitle={video.title}
           durationSeconds={video.duration_seconds ?? 0}
           description={description}

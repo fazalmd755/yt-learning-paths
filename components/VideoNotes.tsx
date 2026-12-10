@@ -46,10 +46,18 @@ export default function VideoNotes({
   durationSeconds,
   notes: initialNotes,
   watchBaseHref,
+  youtubeVideoId,
+  videoTitle,
+  description,
+  courseTitle,
 }: {
   userId: string;
   courseId: string;
   videoId: string;
+  youtubeVideoId?: string;
+  videoTitle?: string;
+  description?: string;
+  courseTitle?: string;
   durationSeconds: number;
   notes: VideoNote[];
   watchBaseHref?: string;
@@ -88,20 +96,24 @@ export default function VideoNotes({
           action: "ask",
           question: `Provide a concise, 1-2 bullet summary of the key concept taught around timestamp ${timestamp} for my study notes. Keep it clear, direct, and actionable.`,
           videoId,
+          youtubeVideoId,
+          videoTitle,
+          description,
+          courseTitle,
           currentTimestamp: seconds,
         }),
       });
 
       const data = await res.json().catch(() => ({}));
-      if (data?.answer) {
+      if (res.ok && data?.answer) {
         const cleanAnswer = data.answer
           .replace(/^#{1,6}\s+/gm, "")
           .replace(/^[-*_]{3,}\s*$/gm, "")
           .trim();
         setContent((prev) => (prev ? `${prev}\n\n${cleanAnswer}` : cleanAnswer));
-        setMessage("✨ AI note drafted! Review and save.");
+        setMessage("AI note drafted! Review and save.");
       } else {
-        setMessage("Could not generate AI draft. Please try again.");
+        setMessage(data?.message || data?.error || "Could not generate AI draft. Please try again.");
       }
     } catch (err: any) {
       setMessage(`AI Draft error: ${err.message || "Failed"}`);

@@ -24,7 +24,9 @@ type Tab = "content" | "notes" | "ai" | "quiz";
 interface Props {
   userId: string;
   courseId: string;
+  courseTitle?: string;
   videoId: string;
+  youtubeVideoId?: string;
   videoTitle: string;
   durationSeconds: number;
   description: string;
@@ -38,7 +40,9 @@ interface Props {
 export default function WatchStudyPanel({
   userId,
   courseId,
+  courseTitle,
   videoId,
+  youtubeVideoId,
   videoTitle,
   durationSeconds,
   description,
@@ -51,6 +55,10 @@ export default function WatchStudyPanel({
   const hasLessons = lessons.length > 0;
   const [activeTab, setActiveTab] = useState<Tab>(hasLessons ? "content" : "notes");
   const [reversed, setReversed] = useState(false);
+  const [aiSubTabRequest, setAiSubTabRequest] = useState<{
+    tab: "ask" | "summary" | "quiz";
+    seq: number;
+  }>({ tab: "ask", seq: 0 });
 
   // Listen for global custom events from Player to open AI Tutor or Quiz
   useEffect(() => {
@@ -58,6 +66,7 @@ export default function WatchStudyPanel({
       const custom = e as CustomEvent<{ action?: string }>;
       if (custom.detail?.action === "quiz") {
         setActiveTab("quiz");
+        setAiSubTabRequest((prev) => ({ tab: "quiz", seq: prev.seq + 1 }));
       } else {
         setActiveTab("ai");
       }
@@ -152,7 +161,10 @@ export default function WatchStudyPanel({
             type="button"
             role="tab"
             aria-selected={activeTab === "ai"}
-            onClick={() => setActiveTab("ai")}
+            onClick={() => {
+              setActiveTab("ai");
+              setAiSubTabRequest((prev) => ({ tab: "ask", seq: prev.seq + 1 }));
+            }}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer border ${
               activeTab === "ai"
                 ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/45 shadow-[0_0_12px_rgba(16,185,129,0.16)]"
@@ -167,7 +179,10 @@ export default function WatchStudyPanel({
             type="button"
             role="tab"
             aria-selected={activeTab === "quiz"}
-            onClick={() => setActiveTab("quiz")}
+            onClick={() => {
+              setActiveTab("quiz");
+              setAiSubTabRequest((prev) => ({ tab: "quiz", seq: prev.seq + 1 }));
+            }}
             className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer border ${
               activeTab === "quiz"
                 ? "bg-purple-500/20 text-purple-600 dark:text-purple-400 border-purple-500/45 shadow-[0_0_12px_rgba(168,85,247,0.16)]"
@@ -355,6 +370,10 @@ export default function WatchStudyPanel({
               userId={userId}
               courseId={courseId}
               videoId={videoId}
+              youtubeVideoId={youtubeVideoId}
+              videoTitle={videoTitle}
+              description={description}
+              courseTitle={courseTitle}
               durationSeconds={durationSeconds}
               notes={notes}
               watchBaseHref={watchBaseHref}
@@ -362,17 +381,26 @@ export default function WatchStudyPanel({
           </div>
         )}
 
-        {(activeTab === "ai" || activeTab === "quiz") && (
-          <div className="flex-1 flex flex-col min-h-0">
-            <AiStudyAssist
-              videoId={videoId}
-              videoTitle={videoTitle}
-              description={description}
-              userId={userId}
-              initialTab={activeTab === "quiz" ? "quiz" : "ask"}
-            />
-          </div>
-        )}
+        <div
+          className={
+            activeTab === "ai" || activeTab === "quiz"
+              ? "flex-1 flex flex-col min-h-0"
+              : "hidden"
+          }
+        >
+          <AiStudyAssist
+            key={videoId}
+            videoId={videoId}
+            youtubeVideoId={youtubeVideoId}
+            courseTitle={courseTitle}
+            videoTitle={videoTitle}
+            description={description}
+            userId={userId}
+            isPanelActive={activeTab === "ai" || activeTab === "quiz"}
+            initialTab={activeTab === "quiz" ? "quiz" : "ask"}
+            subTabRequest={aiSubTabRequest}
+          />
+        </div>
       </div>
     </aside>
   );

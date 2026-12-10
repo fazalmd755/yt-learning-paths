@@ -44,6 +44,20 @@ export function isValidYoutubeUrl(rawUrl: string): boolean {
 // 1. AI Study Assist API Schema
 export const aiStudyAssistSchema = z.object({
   action: z.enum(["study_assist", "ask"]).default("study_assist"),
+  videoId: z
+    .string()
+    .max(120, "Video identifier is too long.")
+    .transform(sanitizeString)
+    .optional(),
+  youtubeVideoId: z
+    .string()
+    .regex(YOUTUBE_VIDEO_ID_REGEX, "Invalid YouTube video ID.")
+    .optional(),
+  courseTitle: z
+    .string()
+    .max(250, "Course title must not exceed 250 characters.")
+    .transform(sanitizeString)
+    .optional(),
   videoTitle: z
     .string()
     .max(250, "Video title must not exceed 250 characters.")
@@ -63,6 +77,10 @@ export const aiStudyAssistSchema = z.object({
     .string()
     .max(1200, "Question must not exceed 1200 characters.")
     .transform(sanitizeString)
+    .optional(),
+  avoidQuestions: z
+    .array(z.string().max(300, "Question text too long.").transform(sanitizeString))
+    .max(12)
     .optional(),
   apiKey: z
     .string()

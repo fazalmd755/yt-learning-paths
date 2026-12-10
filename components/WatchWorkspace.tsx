@@ -240,7 +240,9 @@ export default function WatchWorkspace({
             <WatchStudyPanel
               userId={userId}
               courseId={courseId}
+              courseTitle={courseTitle}
               videoId={video.id}
+              youtubeVideoId={video.youtube_video_id}
               videoTitle={video.title}
               durationSeconds={video.duration_seconds}
               description={description}
