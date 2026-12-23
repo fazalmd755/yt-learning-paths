@@ -3219,15 +3219,27 @@ body { background: var(--background); color: var(--foreground); font-size: 17px;
 .header-streak.header-streak-fire {
   display: inline-flex !important;
   align-items: center !important;
-  gap: 7px !important;
-  background: linear-gradient(135deg, rgba(234, 88, 12, 0.16) 0%, rgba(249, 115, 22, 0.08) 100%) !important;
-  border: 1px solid rgba(249, 115, 22, 0.38) !important;
-  box-shadow: 0 0 14px rgba(249, 115, 22, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  padding: 5px 12px !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  flex-shrink: 0 !important;
+  background: rgba(249, 115, 22, 0.12) !important;
+  border: 1px solid rgba(249, 115, 22, 0.28) !important;
+  box-shadow: none !important;
+  padding: 0 10px !important;
   border-radius: 9999px !important;
   color: #ffedd5 !important;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
   text-decoration: none !important;
+  white-space: nowrap !important;
+}
+
+html.light .header-streak,
+html.light .header-streak.header-streak-fire {
+  background: rgba(249, 115, 22, 0.1) !important;
+  border: 1px solid rgba(234, 88, 12, 0.26) !important;
+  color: #9a3412 !important;
 }
 
 .header-streak:hover,
@@ -3240,10 +3252,16 @@ body { background: var(--background); color: var(--foreground); font-size: 17px;
 
 .header-streak .streak-count {
   font-family: var(--font-sans) !important;
-  font-weight: 750 !important;
+  font-weight: 700 !important;
   font-size: 13px !important;
+  font-variant-numeric: tabular-nums !important;
+  line-height: 1 !important;
   color: #fb923c !important;
   letter-spacing: -0.01em !important;
+}
+
+html.light .header-streak .streak-count {
+  color: #c2410c !important;
 }
 
 .flame-fire-svg {
@@ -8586,8 +8604,10 @@ main,
     border-radius: 20px !important;
   }
   .site-header-inner {
-    height: 52px !important;
-    padding: 0 12px !important;
+    width: 100% !important;
+    height: 50px !important;
+    padding: 0 10px !important;
+    gap: 8px !important;
     border-radius: 20px !important;
   }
 }
@@ -8628,6 +8648,11 @@ main,
 }
 
 .header-icon-button {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  flex-shrink: 0 !important;
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid var(--line) !important;
   color: var(--ink-soft) !important;
@@ -8643,6 +8668,11 @@ main,
 }
 
 .header-avatar-button {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  flex-shrink: 0 !important;
   background: rgba(255, 255, 255, 0.06) !important;
   border: 1px solid var(--line) !important;
   color: #ffffff !important;
@@ -10160,12 +10190,16 @@ textarea::placeholder {
 
 .header-goal-ring-btn {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: rgba(22, 27, 34, 0.8);
   cursor: pointer;
@@ -10187,6 +10221,8 @@ textarea::placeholder {
   position: absolute;
   font-size: 8px;
   font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
   color: #f1f2f3;
   letter-spacing: -0.04em;
 }
@@ -11611,9 +11647,13 @@ textarea::placeholder {
     min-height: 44px;
   }
 
-  /* Thin elements that should stay small get an exception via touch wrapper */
+  /* Thin/compact header & inline elements exempt from 44px floor */
   .header-icon-button,
   .header-avatar-button,
+  .header-goal-ring-btn,
+  .header-streak,
+  .header-streak.header-streak-fire,
+  .theme-toggle-btn,
   .video-note-time,
   .planner-task-check,
   .topic-check {
@@ -11635,27 +11675,66 @@ textarea::placeholder {
 
   /* Show hamburger-style bottom nav instead — handled below */
   .site-nav {
-    gap: 10px;
+    gap: 6px !important;
+    min-width: 0;
   }
 
   .brand-link {
-    gap: 7px;
-    font-size: 14px;
+    gap: 6px !important;
+    font-size: 14px !important;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .brand-link svg {
+    width: 24px !important;
+    height: 24px !important;
+    flex-shrink: 0;
+  }
+
+  .theme-toggle-btn {
+    height: 32px !important;
+    min-height: 32px !important;
+    flex-shrink: 0 !important;
   }
 
   .header-actions {
-    gap: 6px;
+    gap: 5px !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
   }
 
-  .header-icon-button {
-    width: 32px;
-    height: 32px;
+  .header-icon-button,
+  .header-goal-ring-btn,
+  .header-avatar-button {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    flex-shrink: 0 !important;
+    aspect-ratio: 1 / 1;
   }
 
   .header-avatar-button {
-    width: 30px;
-    height: 30px;
-    font-size: 10px;
+    font-size: 10px !important;
+  }
+
+  .header-streak,
+  .header-streak.header-streak-fire {
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 8px !important;
+    gap: 4px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .header-streak .flame-fire-svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .header-streak .streak-count {
+    font-size: 12px !important;
   }
 
   /* Popovers: full-width on mobile */
@@ -11677,6 +11756,76 @@ textarea::placeholder {
     right: -4px;
     left: auto;
     width: min(300px, calc(100vw - 20px));
+  }
+}
+
+@media (max-width: 440px) {
+  .site-header-inner {
+    padding: 0 8px !important;
+    gap: 6px !important;
+  }
+
+  .brand-link {
+    gap: 5px !important;
+    font-size: 13.5px !important;
+  }
+
+  .brand-link svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .site-nav {
+    gap: 4px !important;
+  }
+
+  .theme-toggle-btn {
+    height: 30px !important;
+    min-height: 30px !important;
+  }
+
+  .header-actions {
+    gap: 4px !important;
+  }
+
+  .header-icon-button,
+  .header-goal-ring-btn,
+  .header-avatar-button {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+  }
+
+  .header-icon-button svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  .header-goal-svg {
+    width: 26px !important;
+    height: 26px !important;
+  }
+
+  .header-goal-ring-text {
+    font-size: 7.5px !important;
+  }
+
+  .header-streak,
+  .header-streak.header-streak-fire {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 7px !important;
+    gap: 3px !important;
+  }
+
+  .header-streak .flame-fire-svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .header-streak .streak-count {
+    font-size: 11.5px !important;
   }
 }
 
@@ -12831,7 +12980,16 @@ textarea::placeholder {
 /* ── Very Small Phones (< 380px) ──────────────────────────────────────────── */
 @media (max-width: 380px) {
   .site-header-inner {
-    width: calc(100% - 20px);
+    width: 100% !important;
+    padding: 0 8px !important;
+  }
+
+  .site-nav {
+    gap: 4px !important;
+  }
+
+  .header-actions {
+    gap: 4px !important;
   }
 
   .brand-link {

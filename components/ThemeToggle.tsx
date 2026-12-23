@@ -103,7 +103,7 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
     return (
       <div
         className={cn(
-          "h-8 w-[64px] rounded-full border border-white/10 bg-white/5 opacity-40",
+          "theme-toggle-btn h-8 w-[54px] shrink-0 rounded-full border border-white/10 bg-white/5 opacity-40",
           className
         )}
         aria-hidden="true"
@@ -122,7 +122,7 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
       aria-label={isLight ? "Switch to dark theme" : "Switch to light theme"}
       aria-pressed={!isLight}
       className={cn(
-        "theme-toggle-btn group relative inline-flex h-8 w-[64px] shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 backdrop-blur-md shadow-xs",
+        "theme-toggle-btn group relative inline-flex h-8 w-[54px] shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60 backdrop-blur-md shadow-xs",
         isLight
           ? "border-neutral-300/90 bg-neutral-100/90 hover:bg-neutral-200/80"
           : "border-white/15 bg-[#121916]/90 hover:border-emerald-500/40 hover:bg-[#18221e]",
@@ -153,7 +153,7 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
       <motion.span
         initial={false}
         animate={{
-          x: isLight ? 2 : 34,
+          x: isLight ? 2 : 26,
           rotate: isLight ? 0 : 360,
         }}
         transition={{
