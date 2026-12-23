@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ShareIcon, CheckIcon, LinkIcon } from "./Icons";
+import { ShareIcon, CheckIcon, LinkIcon, CloseIcon, ExternalLinkIcon } from "./Icons";
 
 interface Props {
   roadmapId: string;
@@ -70,7 +70,7 @@ export default function ShareRoadmapButton({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className={`inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-400 transition hover:bg-emerald-500/20 hover:border-emerald-500/50 ${className}`}
+        className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-emerald-600/25 dark:border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 transition hover:bg-emerald-500/15 hover:border-emerald-600/40 dark:hover:border-emerald-500/50 cursor-pointer ${className}`}
         aria-label="Share this roadmap"
       >
         <ShareIcon size={14} />
@@ -102,9 +102,10 @@ export default function ShareRoadmapButton({
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white"
+                aria-label="Close share dialog"
+                className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-white transition cursor-pointer"
               >
-                ✕
+                <CloseIcon size={16} />
               </button>
             </div>
 
@@ -152,10 +153,10 @@ export default function ShareRoadmapButton({
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-col items-center gap-1 rounded-xl border border-neutral-200 dark:border-white/5 bg-neutral-50 dark:bg-zinc-900/60 p-2 text-neutral-700 dark:text-zinc-300 transition hover:bg-[#25D366]/20 hover:text-[#25D366] hover:border-[#25D366]/40"
+                  className="flex flex-col items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/5 bg-neutral-50 dark:bg-zinc-900/60 p-2.5 text-neutral-700 dark:text-zinc-300 transition hover:bg-[#25D366]/15 hover:text-[#15803d] dark:hover:text-[#25D366] hover:border-[#25D366]/40"
                 >
-                  <span className="text-base">💬</span>
-                  <span className="text-[11px]">WhatsApp</span>
+                  <ExternalLinkIcon size={14} />
+                  <span className="text-xs font-medium">WhatsApp</span>
                 </a>
 
                 {/* Twitter / X */}
@@ -165,10 +166,10 @@ export default function ShareRoadmapButton({
                   )}&url=${encodeURIComponent(publicUrl)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-col items-center gap-1 rounded-xl border border-neutral-200 dark:border-white/5 bg-neutral-50 dark:bg-zinc-900/60 p-2 text-neutral-700 dark:text-zinc-300 transition hover:bg-neutral-200 dark:hover:bg-zinc-800 hover:text-neutral-900 dark:hover:text-white"
+                  className="flex flex-col items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/5 bg-neutral-50 dark:bg-zinc-900/60 p-2.5 text-neutral-700 dark:text-zinc-300 transition hover:bg-neutral-200 dark:hover:bg-zinc-800 hover:text-neutral-900 dark:hover:text-white"
                 >
-                  <span className="text-base">𝕏</span>
-                  <span className="text-[11px]">Twitter</span>
+                  <ExternalLinkIcon size={14} />
+                  <span className="text-xs font-medium">X / Twitter</span>
                 </a>
 
                 {/* LinkedIn */}
@@ -178,10 +179,10 @@ export default function ShareRoadmapButton({
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-col items-center gap-1 rounded-xl border border-neutral-200 dark:border-white/5 bg-neutral-50 dark:bg-zinc-900/60 p-2 text-neutral-700 dark:text-zinc-300 transition hover:bg-[#0A66C2]/20 hover:text-[#0A66C2] hover:border-[#0A66C2]/40"
+                  className="flex flex-col items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/5 bg-neutral-50 dark:bg-zinc-900/60 p-2.5 text-neutral-700 dark:text-zinc-300 transition hover:bg-[#0A66C2]/15 hover:text-[#0A66C2] hover:border-[#0A66C2]/40"
                 >
-                  <span className="text-base">💼</span>
-                  <span className="text-[11px]">LinkedIn</span>
+                  <ExternalLinkIcon size={14} />
+                  <span className="text-xs font-medium">LinkedIn</span>
                 </a>
 
                 {/* Reddit */}
@@ -191,10 +192,10 @@ export default function ShareRoadmapButton({
                   )}&title=${encodeURIComponent(title)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex flex-col items-center gap-1 rounded-xl border border-neutral-200 dark:border-white/5 bg-neutral-50 dark:bg-zinc-900/60 p-2 text-neutral-700 dark:text-zinc-300 transition hover:bg-[#FF4500]/20 hover:text-[#FF4500] hover:border-[#FF4500]/40"
+                  className="flex flex-col items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-white/5 bg-neutral-50 dark:bg-zinc-900/60 p-2.5 text-neutral-700 dark:text-zinc-300 transition hover:bg-[#FF4500]/15 hover:text-[#c2410c] dark:hover:text-[#FF4500] hover:border-[#FF4500]/40"
                 >
-                  <span className="text-base">🤖</span>
-                  <span className="text-[11px]">Reddit</span>
+                  <ExternalLinkIcon size={14} />
+                  <span className="text-xs font-medium">Reddit</span>
                 </a>
               </div>
             </div>
@@ -204,7 +205,7 @@ export default function ShareRoadmapButton({
                 <button
                   type="button"
                   onClick={handleNativeShare}
-                  className="text-xs text-zinc-400 underline hover:text-zinc-200"
+                  className="text-xs font-medium text-neutral-600 hover:text-neutral-900 dark:text-zinc-400 dark:hover:text-zinc-200 underline cursor-pointer"
                 >
                   Or use device share sheet
                 </button>

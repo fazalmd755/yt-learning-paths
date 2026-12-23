@@ -146,10 +146,10 @@ export default function RoadmapsClient({ tracks }: { tracks: CuratedTrack[] }) {
                 ))}
               </div>
 
-              <div className="roadmap-card-footer flex items-center justify-between gap-2 mt-4 pt-3 border-t border-white/5">
+              <div className="roadmap-card-footer flex items-center justify-between gap-2 mt-4 pt-3 border-t border-neutral-200/80 dark:border-white/5">
                 <Link
                   href={`/roadmap/${track.id}`}
-                  className="text-xs text-zinc-400 hover:text-white flex items-center gap-1 transition"
+                  className="text-xs text-neutral-600 dark:text-zinc-400 hover:text-neutral-900 dark:hover:text-white flex items-center gap-1 transition"
                 >
                   <BookOpenIcon size={14} />
                   <span>Syllabus & Share</span>
