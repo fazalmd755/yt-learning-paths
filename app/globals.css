@@ -8918,12 +8918,16 @@ select {
   transition: all 0.2s ease !important;
 }
 
-/* Explicit exception for raw transparent input inside hero pill */
+/* Explicit exception for raw transparent inputs inside pill capsules */
 .hero-url-raw-input,
 form .hero-url-raw-input,
-.hero-url-raw-input:focus {
+.hero-url-raw-input:focus,
+.add-course-compact-input,
+form .add-course-compact-input,
+.add-course-compact-input:focus {
   background: transparent !important;
   border: none !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
@@ -9416,65 +9420,112 @@ textarea::placeholder {
   margin-bottom: 14px;
 }
 .add-course-compact-form {
-  width: 100%;
+  flex: 1 1 0%;
+  min-width: 0;
 }
 .add-course-compact-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(22, 27, 34, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  padding: 3px 5px 3px 10px;
+  gap: 10px;
+  min-height: 48px;
+  background: var(--surface, rgba(22, 27, 34, 0.72));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  padding: 5px 6px 5px 16px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .add-course-compact-row:focus-within {
-  border-color: rgba(132, 204, 22, 0.5);
-  box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.1);
+  border-color: rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14);
 }
 .add-course-compact-icon {
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
   color: #71717a;
   flex-shrink: 0;
 }
-.add-course-compact-input {
-  flex: 1;
+.add-course-compact-input,
+.add-course-compact-input:focus,
+form .add-course-compact-input:focus {
+  flex: 1 1 0%;
   min-width: 0;
   background: transparent !important;
   border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   outline: none !important;
   color: #f4f5f6 !important;
-  font-size: 12.5px !important;
-  height: 32px !important;
+  font-size: 13.5px !important;
+  height: 36px !important;
+  min-height: 36px !important;
   padding: 0 !important;
 }
 .add-course-compact-input::placeholder {
-  color: #6e7681 !important;
-  font-size: 12px !important;
+  color: #71717a !important;
+  font-size: 13px !important;
 }
 .add-course-compact-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #f1f2f3;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 5px 11px;
-  border-radius: 6px;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  min-height: 36px !important;
+  padding: 0 15px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #09090b;
+  background: #ffffff;
+  border: 1px solid transparent;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.15s ease;
+  flex-shrink: 0;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .add-course-compact-btn:hover:not(:disabled) {
-  background: var(--lime, #84cc16);
-  color: #09090b;
-  border-color: var(--lime, #84cc16);
+  background: #34d399;
+  color: #052e16;
+  border-color: #34d399;
 }
 .add-course-compact-btn:disabled {
-  opacity: 0.5;
+  background: rgba(255, 255, 255, 0.08);
+  color: #a1a1aa;
+  border-color: rgba(255, 255, 255, 0.08);
+  opacity: 1;
   cursor: not-allowed;
+}
+.add-course-curated-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e4e4e7;
+  background: var(--surface, rgba(22, 27, 34, 0.72));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.add-course-curated-btn:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.add-course-curated-btn.is-open {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+}
+.add-course-curated-icon {
+  color: #34d399;
 }
 
 /* Compact Course Library Title */
@@ -11654,6 +11705,8 @@ textarea::placeholder {
   .header-streak,
   .header-streak.header-streak-fire,
   .theme-toggle-btn,
+  .add-course-compact-input,
+  .add-course-compact-btn,
   .video-note-time,
   .planner-task-check,
   .topic-check {
@@ -12094,6 +12147,23 @@ textarea::placeholder {
   /* Add course bar: full width */
   .add-course-bar-wrap {
     margin-top: 14px;
+  }
+
+  .add-course-compact-row {
+    min-height: 46px;
+    padding: 4px 5px 4px 12px;
+    gap: 8px;
+  }
+
+  .add-course-compact-btn {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .add-course-curated-btn {
+    width: 100%;
+    height: 42px;
+    min-height: 42px;
   }
 
   .course-url-row {
@@ -13958,7 +14028,7 @@ html.light .course-card-v2 p {
   color: #64748b !important;
 }
 
-html.light .add-course-bar-wrap input {
+html.light .add-course-bar-wrap input:not(.add-course-compact-input) {
   background: #ffffff !important;
   border: 1px solid #cbd5e1 !important;
   color: #0f172a !important;
@@ -15013,10 +15083,10 @@ html.light .footer-copy-text {
 /* 1. Dashboard Compact Add Course & Curated Selectors */
 html.light .add-course-compact-row {
   background: #ffffff !important;
-  border: 1px solid rgba(18, 24, 21, 0.12) !important;
-  box-shadow: 0 1px 3px rgba(18, 24, 21, 0.05) !important;
+  border: 1px solid rgba(18, 24, 21, 0.13) !important;
+  box-shadow: 0 2px 8px -2px rgba(18, 24, 21, 0.06) !important;
   border-radius: 9999px !important;
-  padding: 4px 6px 4px 14px !important;
+  padding: 5px 6px 5px 16px !important;
 }
 
 html.light .add-course-compact-row:focus-within {
@@ -15025,15 +15095,19 @@ html.light .add-course-compact-row:focus-within {
 }
 
 html.light .add-course-compact-icon {
-  color: #526058 !important;
+  color: #64746b !important;
 }
 
-html.light .add-course-compact-input {
+html.light .add-course-compact-input,
+html.light .add-course-compact-input:focus {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
   color: #121815 !important;
 }
 
 html.light .add-course-compact-input::placeholder {
-  color: #74837a !important;
+  color: #6f7c74 !important;
 }
 
 html.light .add-course-compact-btn {
@@ -15042,13 +15116,44 @@ html.light .add-course-compact-btn {
   border-color: #1e3f2d !important;
   border-radius: 9999px !important;
   font-weight: 600 !important;
-  box-shadow: 0 1px 3px rgba(30, 63, 45, 0.2) !important;
+  box-shadow: 0 1px 3px rgba(30, 63, 45, 0.18) !important;
 }
 
 html.light .add-course-compact-btn:hover:not(:disabled) {
   background: #142a1e !important;
   border-color: #142a1e !important;
   color: #ffffff !important;
+}
+
+html.light .add-course-compact-btn:disabled {
+  background: #e9eeeb !important;
+  color: #4b5a51 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+}
+
+html.light .add-course-curated-btn {
+  background: #ffffff !important;
+  border: 1px solid rgba(18, 24, 21, 0.13) !important;
+  color: #1e2923 !important;
+  box-shadow: 0 2px 8px -2px rgba(18, 24, 21, 0.06) !important;
+}
+
+html.light .add-course-curated-btn:hover {
+  background: #f5f8f6 !important;
+  border-color: rgba(46, 125, 71, 0.35) !important;
+  color: #121815 !important;
+}
+
+html.light .add-course-curated-btn.is-open {
+  background: rgba(46, 125, 71, 0.1) !important;
+  border-color: rgba(46, 125, 71, 0.4) !important;
+  color: #1e3f2d !important;
+}
+
+html.light .add-course-curated-icon {
+  color: #1f7a4c !important;
 }
 
 html.light .achievements-compact-container {

@@ -70,51 +70,51 @@ export default function AddCourseForm() {
 
   return (
     <div className="add-course-container space-y-3">
-      {/* Main input bar */}
-      <form onSubmit={onSubmit} className="add-course-compact-form">
-        <div className="add-course-compact-row">
-          <span className="add-course-compact-icon" aria-hidden="true">
-            <LinkIcon size={15} />
-          </span>
-          <input
-            id="course-url"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="Paste YouTube playlist or video URL to create course…"
-            className="add-course-compact-input"
-            type="url"
-            required
-            disabled={loading}
-          />
-          <button
-            disabled={loading || !url.trim()}
-            className="add-course-compact-btn"
-            type="submit"
-          >
-            {loading && !importingId ? (
-              "Importing…"
-            ) : (
-              <>
-                <span>+ Import Link</span>
-                <ArrowRightIcon size={12} className="inline-block" />
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowCatalog(!showCatalog)}
-            aria-expanded={showCatalog}
-            className={`flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition cursor-pointer ${
-              showCatalog
-                ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                : "border-neutral-200 dark:border-white/10 bg-white dark:bg-zinc-800/80 text-neutral-700 dark:text-zinc-300 hover:bg-neutral-50 dark:hover:bg-zinc-700 hover:text-neutral-900 dark:hover:text-white shadow-xs"
-            }`}
-          >
-            <SparklesIcon size={13} className="text-emerald-600 dark:text-emerald-400" />
-            <span>{showCatalog ? "Close Options" : "Pick from Curated"}</span>
-          </button>
-        </div>
-      </form>
+      {/* Main import bar + Curated toggle */}
+      <div className="add-course-command-shell flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <form onSubmit={onSubmit} className="add-course-compact-form flex-1 min-w-0">
+          <div className="add-course-compact-row">
+            <span className="add-course-compact-icon" aria-hidden="true">
+              <LinkIcon size={15} />
+            </span>
+            <input
+              id="course-url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="Paste YouTube playlist or video URL…"
+              className="add-course-compact-input"
+              type="url"
+              required
+              disabled={loading}
+              aria-label="YouTube playlist or video URL"
+            />
+            <button
+              disabled={loading || !url.trim()}
+              className="add-course-compact-btn"
+              type="submit"
+            >
+              {loading && !importingId ? (
+                "Importing…"
+              ) : (
+                <>
+                  <span>+ Import Link</span>
+                  <ArrowRightIcon size={12} className="inline-block shrink-0" />
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+
+        <button
+          type="button"
+          onClick={() => setShowCatalog(!showCatalog)}
+          aria-expanded={showCatalog}
+          className={`add-course-curated-btn ${showCatalog ? "is-open" : ""}`}
+        >
+          <SparklesIcon size={14} className="add-course-curated-icon shrink-0" />
+          <span>{showCatalog ? "Close Options" : "Pick from Curated"}</span>
+        </button>
+      </div>
 
       {error && (
         <p role="alert" aria-live="polite" className="course-form-error text-xs text-red-600 dark:text-red-400 mt-1">
