@@ -476,6 +476,9 @@ export default function SiteHeader({
               </div>
             </div>
             <div className="profile-popover-divider" />
+            <Link href="/" onClick={() => setProfileOpen(false)}>
+              Home
+            </Link>
             <Link href="/dashboard" onClick={() => setProfileOpen(false)}>
               Dashboard
             </Link>

@@ -8643,6 +8643,22 @@ main,
   }
 }
 
+@media (max-width: 820px) and (min-width: 641px) {
+  .site-header-inner {
+    padding: 0 10px 0 14px !important;
+  }
+  .site-nav {
+    gap: 8px !important;
+  }
+  .site-nav-links a {
+    font-size: 12px !important;
+    padding: 5px 8px !important;
+  }
+  .header-actions {
+    gap: 5px !important;
+  }
+}
+
 .site-nav-links a:hover {
   color: var(--ink) !important;
   background: var(--surface-hover) !important;

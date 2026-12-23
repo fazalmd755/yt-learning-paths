@@ -259,7 +259,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${bricolageGrotesque.variable} ${publicSans.variable} ${jetbrainsMono.variable}`}
+      className={`dark ${bricolageGrotesque.variable} ${publicSans.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <Script
@@ -279,7 +279,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.documentElement.classList.add('light');document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}else{document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.style.colorScheme='dark';}}catch(e){}})();`,
+            __html: `(function(){try{localStorage.removeItem('theme');var t=sessionStorage.getItem('watchlify_session_theme');if(t==='light'){document.documentElement.classList.add('light');document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}else{document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.style.colorScheme='dark';}}catch(e){}})();`,
           }}
         />
       </head>
@@ -297,6 +297,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </Link>
             <nav className="site-nav">
               <div className="site-nav-links">
+                <Link href="/">Home</Link>
                 {user ? <Link href="/dashboard">Dashboard</Link> : null}
                 <Link href="/study-hubs">Study Hubs</Link>
                 <Link href="/planner">Planner</Link>

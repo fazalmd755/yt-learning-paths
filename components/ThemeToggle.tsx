@@ -21,7 +21,8 @@ function applyThemeToDocument(nextTheme: "dark" | "light") {
   }
   root.style.colorScheme = nextTheme;
   try {
-    localStorage.setItem("theme", nextTheme);
+    localStorage.removeItem("theme");
+    sessionStorage.setItem("watchlify_session_theme", nextTheme);
   } catch {
     // ignore storage errors
   }
@@ -35,12 +36,13 @@ export function ThemeToggle({ className = "" }: ThemeToggleProps) {
   useEffect(() => {
     setMounted(true);
     try {
-      const storedTheme = localStorage.getItem("theme");
+      localStorage.removeItem("theme");
+      const storedTheme = sessionStorage.getItem("watchlify_session_theme");
       const initial = storedTheme === "light" ? "light" : "dark";
       setTheme(initial);
       applyThemeToDocument(initial);
     } catch {
-      // localStorage not accessible
+      // sessionStorage not accessible
     }
   }, []);
 
