@@ -174,61 +174,84 @@ export function generateWelcomeEmailHtml({
   `.trim();
 }
 
-/**
- * Sends a welcome email to a new user via Resend.
- * Fails gracefully without throwing an error if configuration is missing.
- */
-export async function sendWelcomeEmail({ to, displayName }: WelcomeEmailOptions): Promise<{ success: boolean; error?: string; details?: any }> {
-  const resendKey = process.env.RESEND_API_KEY;
+function getResendSender(): { apiKey: string | null; from: string; error?: string } {
+  const apiKey = process.env.RESEND_API_KEY?.trim() || "";
   let from = process.env.RESEND_FROM;
-
   if (!from || from.includes("yourdomain.com")) {
     from = "Watchlify <notifications@watchlify.online>";
   }
+  if (!apiKey) {
+    return {
+      apiKey: null,
+      from,
+      error: "RESEND_API_KEY is not configured in environment variables (Vercel / .env).",
+    };
+  }
+  return { apiKey, from };
+}
 
+async function sendResendEmail({
+  to,
+  subject,
+  html,
+  logContext,
+}: {
+  to: string;
+  subject: string;
+  html: string;
+  logContext: string;
+}): Promise<{ success: boolean; error?: string; details?: any }> {
   if (!to || !to.includes("@")) {
     return { success: false, error: "Invalid recipient email" };
   }
 
-  if (!resendKey || resendKey.trim() === "") {
-    const msg = "RESEND_API_KEY is not configured in environment variables (Vercel / .env).";
-    console.warn(`[Welcome Email] ${msg} Skipped sending email to ${to}.`);
-    return { success: false, error: msg };
+  const { apiKey, from, error } = getResendSender();
+  if (!apiKey) {
+    console.warn(`[${logContext}] ${error} Skipped sending email to ${to}.`);
+    return { success: false, error };
   }
-
-  const siteUrl = getSiteUrl();
-  const firstName = displayName && displayName.trim() ? displayName.trim().split(" ")[0] : "there";
-  const subject = `Welcome to Watchlify, ${firstName}! 🚀 Your focused study space is ready`;
-  const html = generateWelcomeEmailHtml({ displayName, siteUrl });
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${resendKey.trim()}`,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        from,
-        to,
-        subject,
-        html,
-      }),
+      body: JSON.stringify({ from, to, subject, html }),
     });
 
     if (!res.ok) {
       const errorText = await res.text();
-      console.error(`[Welcome Email Error] Resend returned ${res.status}:`, errorText);
+      console.error(`[${logContext} Error] Resend returned ${res.status}:`, errorText);
       return { success: false, error: `Resend error (${res.status}): ${errorText}` };
     }
 
     const data = await res.json();
-    console.log(`[Welcome Email Sent] To: ${to}, Resend ID: ${data?.id}`);
+    console.log(`[${logContext} Sent] To: ${to}, Resend ID: ${data?.id}`);
     return { success: true, details: data };
   } catch (err: any) {
-    console.error("[Welcome Email Exception]", err);
+    console.error(`[${logContext} Exception]`, err);
     return { success: false, error: err?.message || "Unknown error" };
   }
+}
+
+/**
+ * Sends a welcome email to a new user via Resend.
+ * Fails gracefully without throwing an error if configuration is missing.
+ */
+export async function sendWelcomeEmail({ to, displayName }: WelcomeEmailOptions): Promise<{ success: boolean; error?: string; details?: any }> {
+  const siteUrl = getSiteUrl();
+  const firstName = displayName && displayName.trim() ? displayName.trim().split(" ")[0] : "there";
+  const subject = `Welcome to Watchlify, ${firstName}! 🚀 Your focused study space is ready`;
+  const html = generateWelcomeEmailHtml({ displayName, siteUrl });
+
+  return sendResendEmail({
+    to,
+    subject,
+    html,
+    logContext: "Welcome Email",
+  });
 }
 
 /**
@@ -423,46 +446,175 @@ export async function sendWatchlify2Email({
   to: string;
   displayName?: string | null;
 }): Promise<{ success: boolean; error?: string; details?: any }> {
-  const resendKey = process.env.RESEND_API_KEY;
-  let from = process.env.RESEND_FROM;
-
-  if (!from || from.includes("yourdomain.com")) {
-    from = "Watchlify <notifications@watchlify.online>";
-  }
-
-  if (!to || !to.includes("@")) {
-    return { success: false, error: "Invalid recipient email" };
-  }
-
-  if (!resendKey || resendKey.trim() === "") {
-    return {
-      success: false,
-      error: "RESEND_API_KEY is not configured in environment variables.",
-    };
-  }
-
   const siteUrl = getSiteUrl();
   const subject = "Watchlify 2.0 is here — A calmer way to finish YouTube courses";
   const html = generateWatchlify2EmailHtml({ displayName, siteUrl });
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendKey.trim()}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ from, to, subject, html }),
-    });
+  return sendResendEmail({
+    to,
+    subject,
+    html,
+    logContext: "Watchlify 2.0 Email",
+  });
+}
 
-    if (!res.ok) {
-      const errorText = await res.text();
-      return { success: false, error: `Resend error (${res.status}): ${errorText}` };
-    }
+/**
+ * Generate frosted-winter Obsidian-themed HTML for the Winter Update announcement email.
+ */
+export function generateWinterUpdateEmailHtml({
+  siteUrl,
+}: {
+  siteUrl: string;
+}): string {
+  return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Winter has arrived on Watchlify! ❄️☃️</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #09090b; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #f4f4f5;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #09090b; padding: 40px 16px;">
+    <tr>
+      <td align="center">
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px; background-color: #111114; border: 1px solid rgba(186, 230, 253, 0.25); border-radius: 18px; overflow: hidden; box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);">
+          
+          <!-- Header -->
+          <tr>
+            <td style="padding: 22px 32px; background: linear-gradient(135deg, #111114 0%, #0f172a 100%); border-bottom: 1px solid rgba(186, 230, 253, 0.16);">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td align="left" style="vertical-align: middle;">
+                    <table cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="vertical-align: middle; padding-right: 10px;">
+                          <div style="width: 34px; height: 34px; background-color: #09090b; border: 1px solid rgba(186, 230, 253, 0.25); border-radius: 9px; display: inline-block; overflow: hidden;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="34" height="34" style="display: block;">
+                              <rect width="512" height="512" rx="112" fill="#09090b"/>
+                              <g transform="translate(0,14)">
+                                <path d="M96 150 L176 366 L256 226" fill="none" stroke="#10B981" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M256 226 L336 366 L416 150" fill="none" stroke="#22D3EE" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M236 100 L236 172 L294 136 Z" fill="#22D3EE" stroke="#22D3EE" stroke-width="14" stroke-linejoin="round"/>
+                              </g>
+                            </svg>
+                          </div>
+                        </td>
+                        <td style="vertical-align: middle;">
+                          <span style="font-size: 20px; font-weight: 700; color: #ffffff; letter-spacing: -0.4px;">
+                            Watch<span style="color: #10b981;">lify</span>
+                          </span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" style="vertical-align: middle;">
+                    <span style="display: inline-block; padding: 4px 11px; font-size: 11px; font-weight: 700; color: #bae6fd; background-color: rgba(56, 189, 248, 0.14); border: 1px solid rgba(186, 230, 253, 0.3); border-radius: 999px; letter-spacing: 0.4px;">
+                      ❄️ WINTER UPDATE
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
 
-    const data = await res.json();
-    return { success: true, details: data };
-  } catch (err: any) {
-    return { success: false, error: err?.message || "Unknown error" };
-  }
+          <!-- Main Content -->
+          <tr>
+            <td style="padding: 34px 32px 28px;">
+              <p style="margin: 0 0 12px; font-size: 16px; font-weight: 700; color: #e0f2fe;">
+                Hey Watchlify Fam! 👋
+              </p>
+
+              <h1 style="margin: 0 0 14px; font-size: 25px; font-weight: 800; color: #ffffff; line-height: 1.28; letter-spacing: -0.02em;">
+                Winter has arrived on Watchlify! ❄️☃️
+              </h1>
+
+              <p style="margin: 0 0 22px; font-size: 15px; line-height: 24px; color: #d4d4d8;">
+                We&apos;ve brought a little winter magic to your learning experience.
+              </p>
+
+              <!-- What's New Card -->
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin: 0 0 22px; background-color: #09090b; border: 1px solid rgba(186, 230, 253, 0.22); border-radius: 14px; padding: 18px 20px;">
+                <tr>
+                  <td>
+                    <span style="display: block; font-size: 13px; font-weight: 700; color: #7dd3fc; margin-bottom: 12px;">
+                      ✨ What&apos;s New?
+                    </span>
+                    <p style="margin: 0 0 9px; font-size: 14px; line-height: 21px; color: #f4f4f5;">
+                      &bull; ❄️ Beautiful snowfall animation
+                    </p>
+                    <p style="margin: 0 0 9px; font-size: 14px; line-height: 21px; color: #f4f4f5;">
+                      &bull; 🧊 A cool winter-inspired experience
+                    </p>
+                    <p style="margin: 0; font-size: 14px; line-height: 21px; color: #f4f4f5;">
+                      &bull; ☃️ A fresh seasonal vibe while you learn
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin: 0 0 16px; font-size: 15px; line-height: 24px; color: #d4d4d8;">
+                Your learning journey doesn&apos;t stop when winter arrives. Keep watching, keep learning, and keep making progress!
+              </p>
+
+              <p style="margin: 0 0 24px; font-size: 15px; line-height: 24px; color: #d4d4d8;">
+                Grab your favourite hot drink, get comfortable, and enjoy the snowy vibes on Watchlify. ☕
+              </p>
+
+              <p style="margin: 0 0 12px; font-size: 14px; font-weight: 700; color: #ffffff;">
+                Experience the Winter Update Now:
+              </p>
+
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin: 0 0 24px;">
+                <tr>
+                  <td align="left">
+                    <a href="${siteUrl}" style="display: inline-block; padding: 13px 24px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); color: #09090b; font-size: 14px; font-weight: 700; text-decoration: none; border-radius: 999px;">
+                      👉 ${siteUrl}
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <p style="margin: 0 0 18px; font-size: 15px; line-height: 24px; color: #f4f4f5; font-weight: 600;">
+                Stay warm. Keep learning. Keep growing. ❤️
+              </p>
+
+              <p style="margin: 0; font-size: 14px; line-height: 22px; color: #a1a1aa;">
+                With love,<br/>
+                <strong style="color: #ffffff;">Team Watchlify</strong>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 18px 32px; background-color: #09090b; border-top: 1px solid #27272a; font-size: 12px; line-height: 18px; color: #71717a;">
+              You received this seasonal update because you have a Watchlify account.<br/>
+              <a href="${siteUrl}/settings" style="color: #a1a1aa; text-decoration: underline;">Preferences &amp; Settings</a> &middot; <a href="${siteUrl}" style="color: #a1a1aa; text-decoration: underline;">watchlify.online</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `.trim();
+}
+
+export async function sendWinterUpdateEmail({
+  to,
+}: {
+  to: string;
+}): Promise<{ success: boolean; error?: string; details?: any }> {
+  const siteUrl = getSiteUrl();
+  const subject = "Winter has arrived on Watchlify! ❄️☃️";
+  const html = generateWinterUpdateEmailHtml({ siteUrl });
+
+  return sendResendEmail({
+    to,
+    subject,
+    html,
+    logContext: "Winter Update Email",
+  });
 }
