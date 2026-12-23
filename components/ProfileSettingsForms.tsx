@@ -4,6 +4,7 @@ import { useActionState, useMemo, useState } from "react";
 import { saveProfileSettings, type SettingsActionState } from "@/app/settings/actions";
 import { computeProfileCompletion } from "@/lib/profile";
 import { CheckIcon, SparklesIcon } from "@/components/Icons";
+import { useWinterSnow, WinterTreeIcon } from "@/components/WinterSnowfall";
 
 const initialState: SettingsActionState = { status: "idle", message: "" };
 
@@ -43,6 +44,7 @@ export default function ProfileSettingsForms({
   const [collegeOrCompany, setCollegeOrCompany] = useState(initialCollege);
   const [bio, setBio] = useState(initialBio);
   const [dailyGoalMinutes, setDailyGoalMinutes] = useState(initialGoal);
+  const { mounted: snowMounted, enabled: snowEnabled, toggle: toggleSnow } = useWinterSnow();
 
   // Live calculation of 0% to 100%
   const completion = useMemo(() => {
@@ -290,6 +292,28 @@ export default function ProfileSettingsForms({
             <span>
               <strong>Daily email reminders</strong>
               <small>Receive a friendly email nudge if you haven’t reached your daily goal by evening.</small>
+            </span>
+          </label>
+
+          <div className="profile-settings-divider">
+            <span>APPEARANCE &amp; WINTER EFFECTS</span>
+          </div>
+
+          <label className="profile-reminder-toggle" htmlFor="winter-snowfall-toggle">
+            <input
+              id="winter-snowfall-toggle"
+              type="checkbox"
+              checked={snowMounted ? snowEnabled : true}
+              onChange={toggleSnow}
+            />
+            <span>
+              <strong className="inline-flex items-center gap-2">
+                <WinterTreeIcon size={16} muted={snowMounted && !snowEnabled} />
+                <span>Main Screen Snowfall</span>
+              </strong>
+              <small>
+                Turn falling ice crystals and snow on or off on the main screen (frosted ice on the navbar and search bars stays active).
+              </small>
             </span>
           </label>
 

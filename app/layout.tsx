@@ -8,6 +8,7 @@ import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 import MobileDesktopTip from "@/components/MobileDesktopTip";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import AnimatedBackground from "@/components/AnimatedBackground";
+import { WinterSnowfallOverlay } from "@/components/WinterSnowfall";
 import InitialSplashLoader from "@/components/InitialSplashLoader";
 import { WatchlifyIcon } from "@/components/BrandLogo";
 import { ArrowUpRightIcon } from "@/components/Icons";
@@ -285,6 +286,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-screen antialiased relative overflow-x-hidden">
         <InitialSplashLoader />
         <AnimatedBackground />
+        <WinterSnowfallOverlay />
         <header className="site-header">
           <div className="site-header-inner">
             <Link href="/" className="brand-link" aria-label="Watchlify Home">
