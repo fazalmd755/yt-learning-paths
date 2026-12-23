@@ -85,7 +85,7 @@ export function useWinterSnow() {
 function createFlake(width: number, height: number, spawnTop = false): Flake {
   const roll = Math.random();
   const kind: FlakeKind =
-    roll < 0.42 ? "mist" : roll < 0.72 ? "puff" : roll < 0.86 ? "crystal" : "bokeh";
+    roll < 0.5 ? "mist" : roll < 0.76 ? "puff" : roll < 0.9 ? "crystal" : "bokeh";
 
   let r: number;
   let vy: number;
@@ -93,25 +93,25 @@ function createFlake(width: number, height: number, spawnTop = false): Flake {
   let opacity: number;
 
   if (kind === "mist") {
-    r = 1.6 + Math.random() * 1.4;
-    vy = 18 + Math.random() * 18;
-    vx = 4 + Math.random() * 8;
-    opacity = 0.28 + Math.random() * 0.28;
+    r = 1.0 + Math.random() * 0.9;
+    vy = 16 + Math.random() * 15;
+    vx = 4 + Math.random() * 7;
+    opacity = 0.24 + Math.random() * 0.26;
   } else if (kind === "puff") {
-    r = 3.0 + Math.random() * 2.2;
-    vy = 26 + Math.random() * 20;
-    vx = 7 + Math.random() * 11;
-    opacity = 0.42 + Math.random() * 0.32;
+    r = 1.8 + Math.random() * 1.4;
+    vy = 22 + Math.random() * 18;
+    vx = 6 + Math.random() * 9;
+    opacity = 0.36 + Math.random() * 0.28;
   } else if (kind === "crystal") {
-    r = 4.6 + Math.random() * 4.2;
-    vy = 24 + Math.random() * 22;
-    vx = 6 + Math.random() * 12;
-    opacity = 0.38 + Math.random() * 0.34;
+    r = 2.8 + Math.random() * 2.4;
+    vy = 20 + Math.random() * 18;
+    vx = 5 + Math.random() * 10;
+    opacity = 0.34 + Math.random() * 0.3;
   } else {
-    r = 6.5 + Math.random() * 5.5;
-    vy = 32 + Math.random() * 24;
-    vx = 10 + Math.random() * 14;
-    opacity = 0.16 + Math.random() * 0.16;
+    r = 3.8 + Math.random() * 3.0;
+    vy = 26 + Math.random() * 20;
+    vx = 8 + Math.random() * 12;
+    opacity = 0.13 + Math.random() * 0.13;
   }
 
   const pRoll = Math.random();
@@ -172,7 +172,7 @@ function drawIceCrystal(
   ctx.translate(x, y);
   ctx.rotate(rotation);
   ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
-  ctx.lineWidth = Math.max(0.85, radius * 0.14);
+  ctx.lineWidth = Math.max(0.65, radius * 0.14);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
@@ -232,7 +232,7 @@ export function WinterSnowfallOverlay() {
     let isLight = document.documentElement.classList.contains("light");
 
     const computeTargetCount = (w: number, h: number) =>
-      Math.max(60, Math.min(180, Math.round((w * h) / 8600)));
+      Math.max(32, Math.min(96, Math.round((w * h) / 14500)));
 
     let flakes: Flake[] = Array.from({ length: computeTargetCount(width, height) }, () =>
       createFlake(width, height, false)
