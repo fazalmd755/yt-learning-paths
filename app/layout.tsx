@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Script from "next/script";
-import { Bricolage_Grotesque, Public_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import SiteHeader from "@/components/SiteHeader";
 import ThemeToggle from "@/components/ThemeToggle";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
@@ -16,23 +16,27 @@ import { createClient } from "@/lib/supabase/server";
 import { dateInTz } from "@/lib/utils";
 import "./globals.css";
 
-const bricolageGrotesque = Bricolage_Grotesque({
-  subsets: ["latin"],
-  axes: ["opsz"],
+const bricolageGrotesque = localFont({
+  src: "./fonts/BricolageGrotesque-latin.woff2",
+  weight: "200 800",
+  style: "normal",
   variable: "--font-bricolage",
   display: "swap",
 });
 
-const publicSans = Public_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const publicSans = localFont({
+  src: "./fonts/PublicSans-latin.woff2",
+  weight: "400 700",
+  style: "normal",
   variable: "--font-public-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const jetbrainsMono = localFont({
+  src: "./fonts/JetBrainsMono-latin.woff2",
+  weight: "400 600",
+  style: "normal",
+  adjustFontFallback: false,
   variable: "--font-jetbrains-mono",
   display: "swap",
 });
