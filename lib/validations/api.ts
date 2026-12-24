@@ -189,3 +189,27 @@ export const studyHubAddSubjectSchema = z.object({
       { message: "Invalid YouTube URL." }
     ),
 });
+
+export const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+export const HH_MM_REGEX = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+// 6. AI Study Planner Request Schema
+export const aiPlannerSchema = z.object({
+  instruction: z
+    .string()
+    .min(3, "Tell the AI what you want to schedule, edit, or remove.")
+    .max(1500, "Instruction must not exceed 1500 characters.")
+    .transform(sanitizeString),
+  today: z.string().regex(ISO_DATE_REGEX, "Invalid today date format."),
+  selectedDate: z.string().regex(ISO_DATE_REGEX, "Invalid selected date format."),
+  courses: z
+    .array(
+      z.object({
+        title: z.string().max(200).transform(sanitizeString),
+        completedVideos: z.number().int().min(0),
+        totalVideos: z.number().int().min(0),
+      })
+    )
+    .max(25)
+    .default([]),
+});

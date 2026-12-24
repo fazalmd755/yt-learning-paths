@@ -2,9 +2,17 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRightIcon, CheckIcon, CloseIcon, PlayIcon, SparklesIcon } from "@/components/Icons";
+import type { PlannedOperation } from "@/app/api/ai/planner/route";
+import { ArrowRightIcon, CheckIcon, CloseIcon, PencilIcon, PlayIcon, SparklesIcon } from "@/components/Icons";
+import PlannerAiAssistant from "@/components/PlannerAiAssistant";
 import { createClient } from "@/lib/supabase/client";
 import type { CourseSummary } from "@/lib/data";
+
+type UndoSnapshot = {
+  createdIds: string[];
+  updatedBefore: StudyTask[];
+  deletedRows: StudyTask[];
+};
 
 export type StudyTask = {
   id: string;
@@ -54,6 +62,16 @@ export default function StudyPlanner({
   const [saving, setSaving] = useState(false);
   const [savingTask, setSavingTask] = useState("");
   const [message, setMessage] = useState("");
+  const [undoSnapshot, setUndoSnapshot] = useState<UndoSnapshot | null>(null);
+  const [undoBusy, setUndoBusy] = useState(false);
+
+  // Inline task editing state
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editSubject, setEditSubject] = useState("");
+  const [editDate, setEditDate] = useState("");
+  const [editStartTime, setEditStartTime] = useState("");
+  const [editDetails, setEditDetails] = useState("");
 
   const week = Array.from({ length: 7 }, (_, index) => addDays(selectedDate, index));
   const selectedDateValue = new Date(`${selectedDate}T12:00:00`);
@@ -150,13 +168,248 @@ export default function StudyPlanner({
       setMessage(`Could not remove task: ${error.message}`);
     } else {
       setTasks((current) => current.filter((task) => task.id !== taskId));
+      if (editingId === taskId) setEditingId(null);
     }
     setSavingTask("");
+  }
+
+  function startEditTask(task: StudyTask) {
+    setEditingId(task.id);
+    setEditTitle(task.title);
+    setEditSubject(task.subject ?? "");
+    setEditDate(task.task_date);
+    setEditStartTime(task.start_time ? task.start_time.slice(0, 5) : "");
+    setEditDetails(task.details ?? "");
+    setMessage("");
+  }
+
+  async function saveEditedTask(event: React.FormEvent<HTMLFormElement>, taskId: string) {
+    event.preventDefault();
+    const cleanTitle = editTitle.trim();
+    if (!cleanTitle) {
+      setMessage("Task title cannot be empty.");
+      return;
+    }
+    setSavingTask(taskId);
+    setMessage("");
+    const { data, error } = await supabase
+      .from("study_tasks")
+      .update({
+        title: cleanTitle.slice(0, 160),
+        subject: editSubject.trim().slice(0, 80),
+        details: editDetails.trim().slice(0, 500),
+        task_date: editDate || selectedDate,
+        start_time: editStartTime || null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("user_id", userId)
+      .eq("id", taskId)
+      .select("id, title, details, subject, task_date, start_time, is_completed")
+      .single();
+
+    if (error) {
+      setMessage(`Could not save changes: ${error.message}`);
+    } else if (data) {
+      setTasks((current) => current.map((t) => (t.id === taskId ? data : t)));
+      setEditingId(null);
+    }
+    setSavingTask("");
+  }
+
+  async function applyAiOperations(ops: PlannedOperation[]) {
+    setMessage("");
+
+    const createOps = ops.filter((op): op is Extract<PlannedOperation, { action: "create" }> => op.action === "create");
+    const updateOps = ops.filter((op): op is Extract<PlannedOperation, { action: "update" }> => op.action === "update");
+    const deleteOps = ops.filter((op): op is Extract<PlannedOperation, { action: "delete" }> => op.action === "delete");
+
+    const updatedBefore: StudyTask[] = [];
+    for (const op of updateOps) {
+      const prev = tasks.find((t) => t.id === op.taskId);
+      if (prev) updatedBefore.push({ ...prev });
+    }
+
+    const deletedRows: StudyTask[] = [];
+    for (const op of deleteOps) {
+      const prev = tasks.find((t) => t.id === op.taskId);
+      if (prev) deletedRows.push({ ...prev });
+    }
+
+    let insertedRows: StudyTask[] = [];
+    if (createOps.length > 0) {
+      const insertPayloads = createOps.map((op) => ({
+        user_id: userId,
+        title: op.title,
+        subject: op.subject,
+        details: op.details,
+        task_date: op.task_date,
+        start_time: op.start_time,
+      }));
+      const { data, error } = await supabase
+        .from("study_tasks")
+        .insert(insertPayloads)
+        .select("id, title, details, subject, task_date, start_time, is_completed");
+      if (error) throw new Error(`Could not create planned tasks: ${error.message}`);
+      insertedRows = data ?? [];
+    }
+
+    const updatedRows: StudyTask[] = [];
+    if (updateOps.length > 0) {
+      const results = await Promise.all(
+        updateOps.map((op) => {
+          const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+          if (op.title !== undefined) patch.title = op.title;
+          if (op.subject !== undefined) patch.subject = op.subject;
+          if (op.details !== undefined) patch.details = op.details;
+          if (op.task_date !== undefined) patch.task_date = op.task_date;
+          if (op.start_time !== undefined) patch.start_time = op.start_time;
+          if (op.is_completed !== undefined) patch.is_completed = op.is_completed;
+          return supabase
+            .from("study_tasks")
+            .update(patch)
+            .eq("user_id", userId)
+            .eq("id", op.taskId)
+            .select("id, title, details, subject, task_date, start_time, is_completed")
+            .single();
+        })
+      );
+      for (const r of results) {
+        if (r.error) throw new Error(`Could not update task: ${r.error.message}`);
+        if (r.data) updatedRows.push(r.data);
+      }
+    }
+
+    const deleteIds = deleteOps.map((op) => op.taskId);
+    if (deleteIds.length > 0) {
+      const { error } = await supabase
+        .from("study_tasks")
+        .delete()
+        .eq("user_id", userId)
+        .in("id", deleteIds);
+      if (error) throw new Error(`Could not delete tasks: ${error.message}`);
+    }
+
+    const updatedMap = new Map(updatedRows.map((row) => [row.id, row]));
+    const deleteSet = new Set(deleteIds);
+
+    setTasks((current) => {
+      const next = current
+        .filter((item) => !deleteSet.has(item.id))
+        .map((item) => updatedMap.get(item.id) ?? item);
+      return [...next, ...insertedRows];
+    });
+
+    setUndoSnapshot({
+      createdIds: insertedRows.map((r) => r.id),
+      updatedBefore,
+      deletedRows,
+    });
+
+    // Jump to earliest touched date if none of the touched dates match currently viewed day
+    const touchedDates = [
+      ...insertedRows.map((r) => r.task_date),
+      ...updatedRows.map((r) => r.task_date),
+    ].sort();
+    if (touchedDates.length > 0 && !touchedDates.includes(selectedDate)) {
+      setSelectedDate(touchedDates[0]);
+    }
+
+    setMessage(`Applied ${ops.length} AI planner ${ops.length === 1 ? "change" : "changes"}.`);
+  }
+
+  async function undoLastAiChanges() {
+    if (!undoSnapshot || undoBusy) return;
+    setUndoBusy(true);
+    setMessage("");
+    try {
+      const { createdIds, updatedBefore, deletedRows } = undoSnapshot;
+
+      if (createdIds.length > 0) {
+        const { error } = await supabase
+          .from("study_tasks")
+          .delete()
+          .eq("user_id", userId)
+          .in("id", createdIds);
+        if (error) throw new Error(error.message);
+      }
+
+      if (updatedBefore.length > 0) {
+        const restoreResults = await Promise.all(
+          updatedBefore.map((prev) =>
+            supabase
+              .from("study_tasks")
+              .update({
+                title: prev.title,
+                details: prev.details,
+                subject: prev.subject,
+                task_date: prev.task_date,
+                start_time: prev.start_time,
+                is_completed: prev.is_completed,
+                updated_at: new Date().toISOString(),
+              })
+              .eq("user_id", userId)
+              .eq("id", prev.id)
+          )
+        );
+        for (const r of restoreResults) {
+          if (r.error) throw new Error(r.error.message);
+        }
+      }
+
+      let reInserted: StudyTask[] = [];
+      if (deletedRows.length > 0) {
+        const { data, error } = await supabase
+          .from("study_tasks")
+          .insert(
+            deletedRows.map((row) => ({
+              id: row.id,
+              user_id: userId,
+              title: row.title,
+              details: row.details,
+              subject: row.subject,
+              task_date: row.task_date,
+              start_time: row.start_time,
+              is_completed: row.is_completed,
+            }))
+          )
+          .select("id, title, details, subject, task_date, start_time, is_completed");
+        if (error) throw new Error(error.message);
+        reInserted = data ?? [];
+      }
+
+      const createdSet = new Set(createdIds);
+      const prevMap = new Map(updatedBefore.map((row) => [row.id, row]));
+
+      setTasks((current) => {
+        const base = current
+          .filter((item) => !createdSet.has(item.id))
+          .map((item) => prevMap.get(item.id) ?? item);
+        return [...base, ...reInserted];
+      });
+      setUndoSnapshot(null);
+      setMessage("Reverted the last AI planner update.");
+    } catch (err: unknown) {
+      setMessage(
+        err instanceof Error ? `Could not undo: ${err.message}` : "Could not undo last AI update."
+      );
+    } finally {
+      setUndoBusy(false);
+    }
   }
 
   return (
     <div className="planner-layout">
       <section className="planner-main">
+        <PlannerAiAssistant
+          today={today}
+          selectedDate={selectedDate}
+          courses={courses}
+          canUndo={Boolean(undoSnapshot)}
+          undoBusy={undoBusy}
+          onUndo={undoLastAiChanges}
+          onApplyOperations={applyAiOperations}
+        />
+
         <div className="planner-view-toolbar">
           <div className="planner-view-switch" aria-label="Planner view">
             {(["day", "week", "month", "year"] as PlannerView[]).map((item) => <button key={item} type="button" className={view === item ? "active" : ""} aria-pressed={view === item} onClick={() => setView(item)}>{item[0].toUpperCase() + item.slice(1)}</button>)}
@@ -205,33 +458,104 @@ export default function StudyPlanner({
           ) : (
             dailyTasks.map((task) => (
               <article className={`planner-task ${task.is_completed ? "planner-task-done" : ""}`} key={task.id}>
-                <button
-                  type="button"
-                  aria-label={task.is_completed ? `Reopen ${task.title}` : `Complete ${task.title}`}
-                  aria-pressed={task.is_completed}
-                  className={`planner-task-check ${task.is_completed ? "checked" : ""}`}
-                  disabled={savingTask === task.id}
-                  onClick={() => toggleTask(task)}
-                >
-                  {task.is_completed ? <CheckIcon size={12} /> : null}
-                </button>
-                <div className="planner-task-copy">
-                  <div className="planner-task-meta">
-                    {task.start_time && <span>{task.start_time.slice(0, 5)}</span>}
-                    {task.subject && <span>{task.subject}</span>}
-                  </div>
-                  <h3>{task.title}</h3>
-                  {task.details && <p>{task.details}</p>}
-                </div>
-                <button
-                  type="button"
-                  className="planner-task-delete"
-                  aria-label={`Delete ${task.title}`}
-                  disabled={savingTask === task.id}
-                  onClick={() => deleteTask(task.id)}
-                >
-                  <CloseIcon size={14} />
-                </button>
+                {editingId === task.id ? (
+                  <form className="planner-task-edit-form" onSubmit={(e) => saveEditedTask(e, task.id)}>
+                    <div className="planner-task-edit-grid">
+                      <input
+                        type="text"
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        placeholder="Task title"
+                        maxLength={160}
+                        required
+                      />
+                      <input
+                        type="text"
+                        value={editSubject}
+                        onChange={(e) => setEditSubject(e.target.value)}
+                        placeholder="Subject"
+                        maxLength={80}
+                      />
+                      <input
+                        type="date"
+                        value={editDate}
+                        onChange={(e) => setEditDate(e.target.value)}
+                        required
+                      />
+                      <input
+                        type="time"
+                        value={editStartTime}
+                        onChange={(e) => setEditStartTime(e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        value={editDetails}
+                        onChange={(e) => setEditDetails(e.target.value)}
+                        placeholder="Notes"
+                        maxLength={500}
+                        className="planner-task-edit-notes"
+                      />
+                    </div>
+                    <div className="planner-task-edit-actions">
+                      <button
+                        type="button"
+                        className="planner-task-cancel-btn"
+                        onClick={() => setEditingId(null)}
+                        disabled={savingTask === task.id}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="planner-task-save-btn"
+                        disabled={savingTask === task.id}
+                      >
+                        {savingTask === task.id ? "Saving…" : "Save"}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      aria-label={task.is_completed ? `Reopen ${task.title}` : `Complete ${task.title}`}
+                      aria-pressed={task.is_completed}
+                      className={`planner-task-check ${task.is_completed ? "checked" : ""}`}
+                      disabled={savingTask === task.id}
+                      onClick={() => toggleTask(task)}
+                    >
+                      {task.is_completed ? <CheckIcon size={12} /> : null}
+                    </button>
+                    <div className="planner-task-copy">
+                      <div className="planner-task-meta">
+                        {task.start_time && <span>{task.start_time.slice(0, 5)}</span>}
+                        {task.subject && <span>{task.subject}</span>}
+                      </div>
+                      <h3>{task.title}</h3>
+                      {task.details && <p>{task.details}</p>}
+                    </div>
+                    <div className="planner-task-actions">
+                      <button
+                        type="button"
+                        className="planner-task-edit"
+                        aria-label={`Edit ${task.title}`}
+                        disabled={savingTask === task.id}
+                        onClick={() => startEditTask(task)}
+                      >
+                        <PencilIcon size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="planner-task-delete"
+                        aria-label={`Delete ${task.title}`}
+                        disabled={savingTask === task.id}
+                        onClick={() => deleteTask(task.id)}
+                      >
+                        <CloseIcon size={14} />
+                      </button>
+                    </div>
+                  </>
+                )}
               </article>
             ))
           )}

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { fetchVideoDescription } from "@/lib/youtube";
 import { aiStudyAssistSchema, YOUTUBE_VIDEO_ID_REGEX } from "@/lib/validations/api";
+import { extractJsonPayload } from "@/lib/ai-utils";
 
 export const maxDuration = 60;
 
@@ -118,24 +119,6 @@ function cleanAiProsePreservingCode(raw: string): string {
     .filter(Boolean)
     .join("\n\n")
     .trim();
-}
-
-function extractJsonPayload(rawText: string): unknown {
-  const cleaned = rawText
-    .replace(/^```json\s*/i, "")
-    .replace(/^```\s*/i, "")
-    .replace(/\s*```$/i, "")
-    .trim();
-
-  try {
-    return JSON.parse(cleaned);
-  } catch {
-    const match = cleaned.match(/\{[\s\S]*\}/);
-    if (!match) {
-      throw new Error("AI response did not contain valid JSON.");
-    }
-    return JSON.parse(match[0]);
-  }
 }
 
 interface ClipWindow {
